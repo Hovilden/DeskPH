@@ -1,0 +1,8 @@
+**/target
+**/node_modules
+**/.gradle
+**/build
+**/out
+**/AppDir
+*.AppImage
+local.properties

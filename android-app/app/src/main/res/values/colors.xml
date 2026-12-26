@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#09090F</color>
+    <color name="tile">#CC14141E</color>
+    <color name="tile_border">#33FFFFFF</color>
+    <color name="accent">#E53955</color>
+    <color name="accent_soft">#33E53955</color>
+    <color name="text">#F1F1F5</color>
+    <color name="muted">#9A9AAB</color>
+    <color name="ok">#54D38A</color>
+    <color name="warn">#F3C969</color>
+    <color name="bad">#FF6B6B</color>
+    <color name="overlay">#B8000000</color>
+</resources>

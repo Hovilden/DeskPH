@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream Deck · Configuración</title>
+  <style>
+    :root {
+      --bg: #09090f;
+      --panel: #14141e;
+      --panel-2: #1b1b28;
+      --line: #2a2a3a;
+      --text: #f1f1f5;
+      --muted: #9a9aab;
+      --accent: #e53955;
+      --accent-2: #ff5c7a;
+      --ok: #54d38a;
+      --warn: #f3c969;
+      --bad: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 85% -10%, rgba(229,57,85,.22), transparent 60%),
+        radial-gradient(900px 450px at 0% 0%, rgba(120,40,200,.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 22px 70px; }
+    header { display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 38px); letter-spacing: .04em; }
+    h1 span { color: var(--accent-2); }
+    .sub { color: var(--muted); margin-top: 6px; font-size: 14px; }
+    .status { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line);
+      padding: 9px 13px; border-radius: 999px; font-size: 13px; color: var(--muted);
+    }
+    .pill b { color: var(--text); font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; box-shadow: 0 0 0 3px rgba(255,255,255,.04); }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--panel);
+      border: 1px solid var(--line); border-radius: 18px; padding: 20px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.32);
+    }
+    .card + .card { margin-top: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .tiles { display: flex; flex-direction: column; gap: 10px; }
+    .tile-row {
+      display: grid; grid-template-columns: 46px minmax(150px, 1.4fr) 105px 90px 86px auto;
+      gap: 10px; align-items: center;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+    }
+    .tile-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: rgba(229,57,85,.12); border: 1px solid rgba(229,57,85,.28); }
+    .tile-row input[type="text"] { width: 100%; }
+    .badge { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 5px 8px; border-radius: 999px; text-align: center; }
+    .badge.app { color: var(--accent-2); border-color: rgba(229,57,85,.4); }
+    .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .action-summary { grid-column: 2 / -1; color: var(--muted); font-size: 12px; margin-top: -4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+    input, select {
+      width: 100%; background: #0d0d15; color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 11px; font: inherit; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(229,57,85,.14); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid .wide { grid-column: span 2; }
+    .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button {
+      font: inherit; border-radius: 11px; padding: 10px 14px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+      transition: .15s ease;
+    }
+    button:hover { border-color: #45455c; transform: translateY(-1px); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 650; }
+    button.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+    button.ghost { background: transparent; }
+    button.danger { color: var(--bad); border-color: rgba(255,107,107,.35); background: rgba(255,107,107,.06); }
+    button.icon { padding: 8px 10px; line-height: 1; }
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; padding: 12px 16px; border-radius: 12px;
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease;
+      max-width: 420px; font-size: 13px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(255,107,107,.5); color: #ffd6d6; }
+    .stats { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    .stats b { color: var(--text); }
+    .footer-note { color: var(--muted); font-size: 12px; margin-top: 16px; line-height: 1.5; }
+    @media (max-width: 820px) {
+      .tile-row { grid-template-columns: 42px minmax(120px, 1fr) 90px; }
+      .tile-row .span-cell, .tile-row .type-cell { display: none; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid .wide { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>STREAM <span>DECK</span></h1>
+      <div class="sub">Huawei Y6 · panel del PC · configuración de tiles</div>
+    </div>
+    <div class="status">
+      <div class="pill"><span id="dot-device" class="dot"></span> PC ↔ móvil <b id="txt-device">…</b></div>
+      <div class="pill"><span id="dot-app" class="dot"></span> App <b id="txt-app">…</b></div>
+      <div class="pill"><span id="dot-opencode" class="dot"></span> OpenCode <b id="txt-opencode">…</b></div>
+      <div class="pill"><span id="dot-media" class="dot"></span> Música <b id="txt-media">…</b></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Tiles del panel</h2>
+    <div id="tiles" class="tiles"></div>
+    <div class="footer-note">
+      Los tiles integrados (OpenCode, Música, Sistema, Controles) se pueden ocultar y reordenar.
+      Los tiles de app se ejecutan en el PC; el móvil solo manda el identificador.
+    </div>
+    <div class="buttons">
+      <button id="btn-save" class="primary">Guardar cambios</button>
+      <button id="btn-reload" class="ghost">Recargar desde disco</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Agregar o editar app</h2>
+    <div class="form-grid">
+      <label>Nombre
+        <input id="app-label" type="text" placeholder="Discord" maxlength="40">
+      </label>
+      <label>Icono
+        <input id="app-icon" type="text" placeholder="🎮" maxlength="4">
+      </label>
+      <label>Tipo
+        <select id="app-type">
+          <option value="launch">Abrir programa</option>
+          <option value="open_url">Abrir URL</option>
+          <option value="shell">Comando</option>
+        </select>
+      </label>
+      <label class="wide">Programa, URL o comando
+        <input id="app-target" type="text" placeholder="C:\Program Files\App\App.exe">
+      </label>
+      <label>Argumentos
+        <input id="app-args" type="text" placeholder="--foo bar">
+      </label>
+      <label class="wide">Procesos abiertos (opcional)
+        <select id="proc-select">
+          <option value="">Cargar procesos…</option>
+        </select>
+      </label>
+    </div>
+    <div class="buttons">
+      <button id="btn-add" class="primary">Agregar tile</button>
+      <button id="btn-cancel" class="ghost" style="display:none">Cancelar edición</button>
+      <button id="btn-processes" class="ghost">Cargar procesos del PC</button>
+    </div>
+    <div class="footer-note">
+      Para apps de la Microsoft Store usa tipo <b>Comando</b> con
+      <code>explorer.exe shell:AppsFolder\Paquete!App</code>. Para scripts, usa <b>Comando</b>.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Estado del PC</h2>
+    <div id="stats" class="stats"><span>Cargando…</span></div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let state = { config: null, editingId: null, processesLoaded: false };
+
+  function toast(message, isError = false) {
+    const el = $("toast");
+    el.textContent = message;
+    el.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { el.className = "toast"; }, 3200);
+  }
+
+  async function api(path, options) {
+    const response = await fetch(path, options);
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      throw new Error(text || `HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  function setDot(id, cls) {
+    const el = $(id);
+    el.className = "dot " + (cls || "");
+  }
+
+  function typeLabel(type) {
+    return ({ opencode: "OpenCode", media: "Música", system: "Sistema", controls: "Controles", app: "App" })[type] || type;
+  }
+
+  function renderTiles() {
+    const root = $("tiles");
+    root.innerHTML = "";
+    if (!state.config || !state.config.tiles.length) {
+      root.innerHTML = '<div class="muted">No hay tiles. Agrega una app abajo.</div>';
+      return;
+    }
+
+    state.config.tiles.forEach((tile, index) => {
+      const row = document.createElement("div");
+      row.className = "tile-row";
+
+      const icon = document.createElement("div");
+      icon.className = "tile-icon";
+      icon.textContent = tile.icon || (tile.type === "opencode" ? "⌘" : tile.type === "media" ? "♫" : tile.type === "system" ? "▣" : tile.type === "controls" ? "◉" : "◆");
+      row.appendChild(icon);
+
+      const label = document.createElement("input");
+      label.type = "text";
+      label.value = tile.label || "";
+      label.maxLength = 40;
+      label.addEventListener("input", () => { tile.label = label.value; });
+      row.appendChild(label);
+
+      const type = document.createElement("div");
+      type.className = "badge type-cell" + (tile.type === "app" ? " app" : "");
+      type.textContent = typeLabel(tile.type);
+      row.appendChild(type);
+
+      const span = document.createElement("select");
+      span.className = "span-cell";
+      span.innerHTML = '<option value="1">1 col</option><option value="2">2 col</option>';
+      span.value = String(tile.span || 1);
+      span.addEventListener("change", () => { tile.span = Number(span.value) === 2 ? 2 : 1; });
+      row.appendChild(span);
+
+      const visibleLabel = document.createElement("label");
+      visibleLabel.style.flexDirection = "row";
+      visibleLabel.style.alignItems = "center";
+      visibleLabel.style.gap = "7px";
+      const visible = document.createElement("input");
+      visible.type = "checkbox";
+      visible.checked = tile.visible !== false;
+      visible.style.width = "18px";
+      visible.addEventListener("change", () => { tile.visible = visible.checked; });
+      visibleLabel.appendChild(visible);
+      visibleLabel.appendChild(document.createTextNode("Visible"));
+      row.appendChild(visibleLabel);
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const up = document.createElement("button");
+      up.className = "icon ghost"; up.textContent = "↑"; up.title = "Subir";
+      up.addEventListener("click", () => moveTile(index, -1));
+      const down = document.createElement("button");
+      down.className = "icon ghost"; down.textContent = "↓"; down.title = "Bajar";
+      down.addEventListener("click", () => moveTile(index, 1));
+      actions.appendChild(up);
+      actions.appendChild(down);
+      if (tile.type === "app") {
+        const edit = document.createElement("button");
+        edit.className = "icon ghost"; edit.textContent = "✎"; edit.title = "Editar acción";
+        edit.addEventListener("click", () => editTile(tile));
+        actions.appendChild(edit);
+        const del = document.createElement("button");
+        del.className = "icon danger"; del.textContent = "×"; del.title = "Eliminar";
+        del.addEventListener("click", () => deleteTile(tile.id));
+        actions.appendChild(del);
+      }
+      row.appendChild(actions);
+
+      if (tile.type === "app" && tile.action) {
+        const summary = document.createElement("div");
+        summary.className = "action-summary";
+        const a = tile.action;
+        summary.textContent = `${a.type} · ${a.target || a.command || ""}` + (a.args && a.args.length ? ` ${a.args.join(" ")}` : "");
+        row.appendChild(summary);
+      }
+
+      root.appendChild(row);
+    });
+  }
+
+  function moveTile(index, delta) {
+    const tiles = state.config.tiles;
+    const next = index + delta;
+    if (next < 0 || next >= tiles.length) return;
+    [tiles[index], tiles[next]] = [tiles[next], tiles[index]];
+    renderTiles();
+  }
+
+  function editTile(tile) {
+    state.editingId = tile.id;
+    $("app-label").value = tile.label || "";
+    $("app-icon").value = tile.icon || "";
+    const action = tile.action || { type: "launch" };
+    $("app-type").value = action.type === "open_url" || action.type === "shell" ? action.type : "launch";
+    $("app-target").value = action.target || action.command || "";
+    $("app-args").value = (action.args || []).join(" ");
+    $("btn-add").textContent = "Guardar tile";
+    $("btn-cancel").style.display = "";
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    state.editingId = null;
+    $("app-label").value = "";
+    $("app-icon").value = "";
+    $("app-type").value = "launch";
+    $("app-target").value = "";
+    $("app-args").value = "";
+    $("btn-add").textContent = "Agregar tile";
+    $("btn-cancel").style.display = "none";
+  }
+
+  function splitArgs(value) {
+    const text = value.trim();
+    if (!text) return [];
+    return text.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((part) => part.replace(/^"|"$/g, "")) ?? [];
+  }
+
+  function addOrUpdateTile() {
+    const label = $("app-label").value.trim();
+    const icon = $("app-icon").value.trim();
+    const type = $("app-type").value;
+    const target = $("app-target").value.trim();
+    const args = splitArgs($("app-args").value);
+    if (!label) { toast("Pon un nombre al tile", true); return; }
+    if (!target) { toast("Falta el programa, URL o comando", true); return; }
+
+    const action = type === "launch"
+      ? { type: "launch", target, args }
+      : type === "open_url"
+        ? { type: "open_url", target }
+        : { type: "shell", command: target };
+
+    if (state.editingId) {
+      const tile = state.config.tiles.find((item) => item.id === state.editingId);
+      if (tile) {
+        tile.label = label;
+        tile.icon = icon || undefined;
+        tile.action = action;
+      }
+    } else {
+      const id = "app_" + label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") + "_" + Date.now().toString(36);
+      state.config.tiles.push({ id, type: "app", label, icon: icon || undefined, span: 1, visible: true, action });
+    }
+    resetForm();
+    renderTiles();
+    saveConfig();
+  }
+
+  function deleteTile(id) {
+    state.config.tiles = state.config.tiles.filter((tile) => tile.id !== id);
+    renderTiles();
+    saveConfig();
+  }
+
+  async function saveConfig() {
+    try {
+      const saved = await api("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state.config)
+      });
+      state.config = saved;
+      toast("Configuración guardada y enviada al panel");
+    } catch (error) {
+      toast("No se pudo guardar: " + error.message, true);
+    }
+  }
+
+  async function loadConfig() {
+    try {
+      state.config = await api("/api/config");
+      renderTiles();
+    } catch (error) {
+      toast("No se pudo cargar la configuración: " + error.message, true);
+    }
+  }
+
+  async function loadProcesses() {
+    const select = $("proc-select");
+    select.innerHTML = '<option value="">Cargando…</option>';
+    try {
+      const processes = await api("/api/processes");
+      select.innerHTML = '<option value="">Elegir proceso…</option>';
+      for (const proc of processes) {
+        const option = document.createElement("option");
+        option.value = proc.path;
+        option.textContent = `${proc.name} — ${proc.path}`;
+        select.appendChild(option);
+      }
+      state.processesLoaded = true;
+      if (!processes.length) toast("No se encontraron procesos con ruta accesible", true);
+    } catch (error) {
+      select.innerHTML = '<option value="">Error</option>';
+      toast("No se pudieron leer los procesos: " + error.message, true);
+    }
+  }
+
+  async function loadStatus() {
+    try {
+      const status = await api("/api/status");
+      setDot("dot-device", status.deviceConnected ? "ok" : "bad");
+      $("txt-device").textContent = status.deviceConnected ? "conectado" : "desconectado";
+      setDot("dot-app", status.appConnected ? "ok" : "bad");
+      $("txt-app").textContent = status.appConnected ? "en línea" : "sin conexión";
+      const oc = status.opencode || {};
+      setDot("dot-opencode", oc.ok ? (oc.active ? "ok" : "warn") : "bad");
+      $("txt-opencode").textContent = oc.ok ? (oc.active ? "activo" : "sin sesión") : "no disponible";
+      setDot("dot-media", status.media && status.media.active ? "ok" : "warn");
+      $("txt-media").textContent = status.media && status.media.active ? "reproduciendo" : "sin reproducción";
+
+      const sys = status.system;
+      if (sys) {
+        const gpu = sys.gpu ? `${sys.gpu.loadPercent ?? "?"}% · ${sys.gpu.tempC ?? "?"}°C` : "n/d";
+        $("stats").innerHTML = `
+          <span>CPU <b>${sys.cpu.loadPercent}%</b> · <b>${sys.cpu.tempC ?? "n/d"}°C</b></span>
+          <span>GPU <b>${gpu}</b></span>
+          <span>RAM <b>${sys.mem.usedPercent}%</b></span>
+          <span>Disco C: <b>${sys.disk.usedPercent}%</b></span>
+          <span>OpenCode <b>${oc.model || "—"}</b> · ${oc.title || "—"}</span>
+        `;
+      } else {
+        $("stats").innerHTML = "<span>Sin telemetría todavía</span>";
+      }
+    } catch {
+      setDot("dot-device", "bad");
+      setDot("dot-app", "bad");
+      setDot("dot-opencode", "bad");
+      setDot("dot-media", "bad");
+    }
+  }
+
+  $("btn-add").addEventListener("click", addOrUpdateTile);
+  $("btn-cancel").addEventListener("click", resetForm);
+  $("btn-save").addEventListener("click", saveConfig);
+  $("btn-reload").addEventListener("click", loadConfig);
+  $("btn-processes").addEventListener("click", loadProcesses);
+  $("proc-select").addEventListener("change", (event) => {
+    if (event.target.value) $("app-target").value = event.target.value;
+  });
+
+  loadConfig();
+  loadStatus();
+  setInterval(loadStatus, 2000);
+</script>
+</body>
+</html>

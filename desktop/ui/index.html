@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeskPH</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="tb">
+    <div class="tb-brand" data-tauri-drag-region>
+      <img src="icon.png" alt="">
+      <div class="tb-name">DESK<span>PH</span></div>
+    </div>
+    <div class="tb-status" data-tauri-drag-region>
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">PC desconectado</span>
+      <span id="pending-chip" class="chip hidden">SIN ENVIAR</span>
+    </div>
+    <div class="tb-sp" data-tauri-drag-region></div>
+    <div class="tb-actions">
+      <div class="seg" role="group" aria-label="Orientación">
+        <button class="seg-btn" id="btn-land" title="Horizontal">
+          <i data-icon="monitor"></i>
+          <span>Horizontal</span>
+        </button>
+        <button class="seg-btn" id="btn-port" title="Vertical">
+          <i data-icon="smartphone"></i>
+          <span>Vertical</span>
+        </button>
+      </div>
+      <div class="seg" role="group" aria-label="Historial">
+        <button class="seg-btn icon" id="btn-undo" title="Deshacer" aria-label="Deshacer">
+          <i data-icon="undo"></i>
+        </button>
+        <button class="seg-btn icon" id="btn-redo" title="Rehacer" aria-label="Rehacer">
+          <i data-icon="redo"></i>
+        </button>
+      </div>
+      <button class="tbtn primary" id="btn-save"><i data-icon="check"></i><span>Guardar</span></button>
+      <div class="seg" role="group" aria-label="Paneles">
+        <button class="seg-btn icon" id="btn-toggle-left" title="Mostrar u ocultar páginas y widgets" aria-label="Mostrar u ocultar panel izquierdo">
+          <i data-icon="chevron-left"></i>
+        </button>
+        <button class="seg-btn icon" id="btn-toggle-right" title="Mostrar u ocultar inspector" aria-label="Mostrar u ocultar inspector">
+          <i data-icon="chevron-right"></i>
+        </button>
+      </div>
+      <button class="tbtn iconbtn" id="btn-settings" title="Ajustes" aria-label="Ajustes">
+        <i data-icon="settings"></i>
+      </button>
+      <div class="win">
+        <button class="wbtn" id="btn-min" title="Minimizar a la bandeja" aria-label="Minimizar"><i data-icon="minus"></i></button>
+        <button class="wbtn close" id="btn-close" title="Cerrar a la bandeja" aria-label="Cerrar"><i data-icon="x"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <aside id="left">
+      <div class="sec-title">PÁGINAS</div>
+      <div id="pages" class="pages"></div>
+      <div class="row gap">
+        <button class="btn" id="btn-add-page"><i data-icon="plus"></i><span>Página</span></button>
+      </div>
+
+      <div class="sec-title">WIDGETS</div>
+      <div id="palette" class="palette"></div>
+
+      <div class="left-foot">
+        <div id="app-status" class="muted small"></div>
+      </div>
+    </aside>
+
+    <div class="drag-handle" id="drag-left" title="Arrastra para ajustar el ancho"></div>
+
+    <div id="workspace">
+    <section id="center">
+      <div id="center-bg" aria-hidden="true"><div id="app-bg"></div></div>
+      <div id="center-head">
+        <span id="page-title">Inicio</span>
+        <span id="grid-label" class="muted">6 × 4</span>
+      </div>
+      <div id="phone-shell">
+        <div id="phone-bar">
+          <span id="phone-time">--:--</span>
+          <span id="phone-page">Inicio</span>
+          <span id="phone-link"><i id="phone-dot"></i><span id="phone-link-text">PC desconectado</span></span>
+          <span id="phone-battery">--%</span>
+        </div>
+        <div id="canvas-wrap">
+          <div id="canvas">
+            <div id="bg-image"></div>
+            <div id="grid-lines"></div>
+            <div id="widgets"></div>
+            <!-- From Uiverse.io by sahilxkhadka - https://uiverse.io/sahilxkhadka/proud-octopus-27
+                 MIT License, Copyright (c) sahilxkhadka (Sahil Khadka) -->
+            <div id="page-skeleton" class="page-skeleton" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div id="page-dots" class="dots"></div>
+      <div class="hint">Arrastra un widget para moverlo · tira de la esquina para redimensionar</div>
+    </section>
+
+    <div class="drag-handle" id="drag-right" title="Arrastra para ajustar el ancho"></div>
+
+    <aside id="right">
+      <div class="sec-head">
+        <div class="sec-title">PÁGINA</div>
+        <button class="dots-btn" id="page-menu-btn" aria-label="Opciones de página" title="Opciones de página"><span>⋯</span></button>
+        <div id="page-menu" class="menu hidden">
+          <button class="menu-item" data-page-action="duplicate"><i data-icon="copy"></i><span>Duplicar página</span></button>
+          <button class="menu-item danger" data-page-action="delete"><i data-icon="bin"></i><span>Eliminar página</span></button>
+        </div>
+      </div>
+      <label class="field">
+        <span>NOMBRE</span>
+        <input id="page-name" type="text">
+      </label>
+
+      <div id="widget-editor" class="hidden">
+        <div class="sec-title">WIDGET</div>
+        <div id="widget-meta" class="muted small"></div>
+
+        <label class="field">
+          <span>ETIQUETA</span>
+          <input id="w-label" type="text">
+        </label>
+        <div class="row gap">
+          <label class="field grow">
+            <span>ICONO</span>
+            <input id="w-icon" type="text" maxlength="4">
+          </label>
+          <label class="field grow hidden" id="metric-wrap">
+            <span>MÉTRICA</span>
+            <input id="w-metric" type="text">
+          </label>
+        </div>
+        <div class="icon-edit">
+          <div id="icon-preview" class="icon-preview"><i data-icon="box"></i></div>
+          <div class="icon-edit-copy">
+            <div class="row gap">
+              <button class="btn" id="btn-custom-icon-any"><i data-icon="image"></i><span>Elegir icono</span></button>
+              <button class="btn" id="btn-clear-icon-any"><i data-icon="x"></i><span>Quitar</span></button>
+            </div>
+            <div class="muted small">PNG, JPG, WEBP o GIF animado · máx. 3 MB</div>
+          </div>
+        </div>
+
+        <div id="image-wrap" class="hidden">
+          <div class="sec-title small">IMAGEN DEL WIDGET</div>
+          <div class="row gap" style="margin-bottom:7px">
+            <button class="btn" id="btn-pick-image"><span>Elegir imagen…</span></button>
+            <button class="btn" id="btn-clear-image"><span>Quitar imagen</span></button>
+          </div>
+          <div class="row gap" style="margin-bottom:7px">
+            <button class="btn" id="btn-rotate-image"><span>Rotar 90°</span></button>
+            <button class="btn" id="btn-crop-image"><span>Recortar</span></button>
+          </div>
+        </div>
+
+        <label class="field hidden" id="options-wrap">
+          <span id="options-label">OPCIONES</span>
+          <textarea id="w-options" rows="3"></textarea>
+        </label>
+
+        <div id="sound-options-wrap" class="hidden">
+          <div class="sec-title small">VISUALIZADOR DE SONIDO</div>
+          <div class="row gap">
+            <label class="field grow">
+              <span>ESTILO</span>
+              <select id="sound-style" class="si">
+                <option value="bars">Barras</option>
+                <option value="mirror">Espejo</option>
+                <option value="wave">Onda</option>
+                <option value="circle">Círculo</option>
+                <option value="dots">Puntos</option>
+              </select>
+            </label>
+            <label class="field grow">
+              <span>COLOR</span>
+              <select id="sound-color" class="si">
+                <option value="gradient">Degradado</option>
+                <option value="accent">Acento</option>
+                <option value="rainbow">Arcoíris</option>
+              </select>
+            </label>
+          </div>
+          <div class="row gap">
+            <label class="field grow">
+              <span>BARRAS</span>
+              <select id="sound-bars" class="si">
+                <option value="16">16</option>
+                <option value="24">24</option>
+                <option value="32">32</option>
+                <option value="48">48</option>
+              </select>
+            </label>
+          </div>
+          <div class="s-row">
+            <div class="s-lbl">Sensibilidad</div>
+            <input type="range" id="sound-sensitivity" min="40" max="150" step="5" style="width:104px">
+          </div>
+          <div class="s-row">
+            <div class="s-lbl">Suavizado</div>
+            <input type="range" id="sound-smoothing" min="0" max="95" step="5" style="width:104px">
+          </div>
+        </div>
+
+        <div id="obs-options-wrap" class="hidden">
+          <div class="sec-title small">OPCIONES OBS</div>
+          <label class="field">
+            <span id="obs-option-label">ELEMENTO</span>
+            <select id="w-obs-option" class="si"></select>
+          </label>
+          <div class="row gap" style="margin-bottom:8px">
+            <button class="btn" id="btn-obs-option-refresh"><i data-icon="undo"></i><span>Actualizar lista</span></button>
+          </div>
+          <div id="obs-option-hint" class="muted small"></div>
+        </div>
+
+        <div id="action-wrap" class="hidden">
+          <div class="sec-title small">ACCIÓN</div>
+          <div class="row gap">
+            <button class="btn act" data-kind="launch"><span>Abrir app</span></button>
+            <button class="btn act" data-kind="open_url"><span>URL</span></button>
+            <button class="btn act" data-kind="shell"><span>Comando</span></button>
+          </div>
+          <div class="row gap" style="margin-bottom:7px">
+            <button class="btn" id="btn-pick-app"><span>Elegir programa…</span></button>
+          </div>
+          <label class="field">
+            <span id="action-label">PROGRAMA / URL / COMANDO</span>
+            <input id="w-action-target" type="text">
+          </label>
+          <label class="field">
+            <span>ARGUMENTOS</span>
+            <input id="w-action-args" type="text">
+          </label>
+          <button class="btn" id="btn-test-action"><i data-icon="play"></i><span>Probar acción en el PC</span></button>
+        </div>
+
+        <div id="agent-wrap" class="hidden">
+          <div class="sec-title small">AGENTE</div>
+          <div class="row gap" style="margin-bottom:7px">
+            <button class="btn agent" data-agent="opencode">OpenCode</button>
+            <button class="btn agent" data-agent="claude">Claude Code</button>
+            <button class="btn agent" data-agent="codex">Codex</button>
+            <button class="btn agent" data-agent="antigravity">Antigravity</button>
+          </div>
+        </div>
+
+        <div class="sec-title small">POSICIÓN Y TAMAÑO</div>
+        <div class="pos-size">
+          <div class="move-pad">
+            <button class="btn sq" data-move="0,-1" title="Mover arriba" aria-label="Mover arriba"><i data-icon="arrow-up"></i></button>
+            <button class="btn sq" data-move="-1,0" title="Mover a la izquierda" aria-label="Mover a la izquierda"><i data-icon="arrow-left"></i></button>
+            <button class="btn sq" data-move="1,0" title="Mover a la derecha" aria-label="Mover a la derecha"><i data-icon="arrow-right"></i></button>
+            <button class="btn sq" data-move="0,1" title="Mover abajo" aria-label="Mover abajo"><i data-icon="arrow-down"></i></button>
+          </div>
+          <div class="size-stack">
+            <div class="size-line"><span>ANCHO</span><button class="btn sq" data-size="-1,0" title="Reducir ancho">−</button><button class="btn sq" data-size="1,0" title="Aumentar ancho">+</button></div>
+            <div class="size-line"><span>ALTO</span><button class="btn sq" data-size="0,-1" title="Reducir alto">−</button><button class="btn sq" data-size="0,1" title="Aumentar alto">+</button></div>
+          </div>
+        </div>
+
+        <div class="row gap">
+          <button class="btn" id="btn-dup-widget"><i data-icon="copy"></i><span>Duplicar widget</span></button>
+          <button class="btn danger" id="btn-del-widget"><i data-icon="bin"></i><span>Eliminar</span></button>
+        </div>
+      </div>
+      <div id="no-widget" class="muted small pad">Selecciona un widget en el lienzo.</div>
+    </aside>
+    </div>
+  </main>
+
+  <footer id="statusbar">
+    <span id="foot-status">Listo</span>
+    <span id="foot-connection"></span>
+  </footer>
+
+  <!-- Ajustes -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div id="settings" class="modal">
+      <div class="modal-head">
+        <div class="modal-title">CONFIGURACIÓN</div>
+        <button class="wbtn" id="settings-close" aria-label="Cerrar"><i data-icon="x"></i></button>
+      </div>
+      <div class="settings-tabs" id="settings-tabs">
+        <button class="tab-edge active" data-tab="apariencia"><i data-icon="sun-medium"></i><span>Apariencia</span></button>
+        <button class="tab-edge" data-tab="sistema"><i data-icon="settings"></i><span>Sistema</span></button>
+        <button class="tab-edge" data-tab="dispositivos"><i data-icon="smartphone"></i><span>Dispositivos</span></button>
+        <button class="tab-edge" data-tab="obs"><i data-icon="play"></i><span>OBS</span></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="tab-panel" data-tab="apariencia">
+          <div class="s-sec appearance-card">
+            <div class="s-ttl">PERSONALIZACIÓN</div>
+
+            <div class="appearance-block">
+              <div class="s-lbl">PERFIL DE SUPERFICIE</div>
+              <div class="profile-select" id="profile-select">
+                <button class="profile-select-trigger" id="profile-trigger" type="button"
+                        aria-haspopup="listbox" aria-expanded="false" aria-controls="profile-options">
+                  <span class="profile-dots" id="profile-dots"><i></i><i></i><i></i></span>
+                  <span class="profile-select-name" id="profile-current">Crimson</span>
+                  <i data-icon="chevron-down" class="profile-caret"></i>
+                </button>
+                <div class="profile-select-panel">
+                  <div class="profile-select-inner">
+                    <div class="profile-select-list" id="profile-options" role="listbox" aria-label="Perfil de superficie"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="s-desc profile-hint" id="profile-hint">Grises neutros con acento independiente.</div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">TEMA</div>
+                <span class="appearance-value" id="theme-mode-label">Automático</span>
+              </div>
+              <div class="seg theme-seg" role="group" aria-label="Tema de la interfaz">
+                <button class="seg-btn" type="button" data-theme-mode="auto">Automático</button>
+                <button class="seg-btn" type="button" data-theme-mode="light">Claro</button>
+                <button class="seg-btn" type="button" data-theme-mode="dark">Oscuro</button>
+              </div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">COLOR DE ACENTO</div>
+                <span class="appearance-value" id="accent-hex-label">#840000</span>
+              </div>
+              <div class="accent-presets" id="accent-presets" role="group" aria-label="Acentos predefinidos">
+                <button class="swatch preset-swatch" type="button" data-color="#f5b301" style="background:#f5b301" title="Amarillo" aria-label="Amarillo"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#9146ff" style="background:#9146ff" title="Morado" aria-label="Morado"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#840000" style="background:#840000" title="Rojo" aria-label="Rojo"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#43b581" style="background:#43b581" title="Verde" aria-label="Verde"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#4f9a2f" style="background:#4f9a2f" title="Creeper" aria-label="Creeper"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#ff4f9d" style="background:#ff4f9d" title="Rosa" aria-label="Rosa"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#3b82f6" style="background:#3b82f6" title="Azul" aria-label="Azul"></button>
+                <button class="swatch preset-swatch" type="button" data-color="#a0522d" style="background:#a0522d" title="Marrón" aria-label="Marrón"></button>
+              </div>
+              <div class="accent-control-row">
+                <span class="accent-current" id="accent-current"></span>
+                <input type="range" id="accent-hue" class="accent-hue" min="0" max="359" step="1"
+                       aria-label="Tono del color de acento">
+                <input type="text" id="accent-hex" class="accent-hex-input" maxlength="7"
+                       spellcheck="false" aria-label="Color de acento en hexadecimal" title="#RRGGBB">
+              </div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">BRILLO DE LA INTERFAZ</div>
+                <span class="appearance-value" id="ui-brightness-text">100 %</span>
+              </div>
+              <input type="range" id="ui-brightness" min="60" max="140" step="1">
+              <div class="appearance-slider-ends"><span>Más oscuro</span><span>Más claro</span></div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">IMAGEN DE FONDO</div>
+                <span class="appearance-value" id="editor-bg-state">Desactivada</span>
+              </div>
+              <div class="bg-picker-row">
+                <div class="bg-thumb" id="editor-bg-thumb" aria-hidden="true"></div>
+                <div class="bg-picker-actions">
+                  <div class="row gap">
+                    <button class="btn" id="btn-editor-bg-pick" type="button"><span>Elegir imagen</span></button>
+                    <button class="btn" id="btn-editor-bg-clear" type="button"><span>Quitar</span></button>
+                  </div>
+                  <div class="s-desc">Se muestra dentro del panel de contenido, detrás de la vista previa.</div>
+                </div>
+                <button class="tog" id="tog-bg-image" type="button" aria-label="Activar imagen de fondo"></button>
+              </div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">BRILLO DE LA IMAGEN</div>
+                <span class="appearance-value" id="bg-image-brightness-text">100 %</span>
+              </div>
+              <input type="range" id="bg-image-brightness" min="20" max="150" step="1">
+              <div class="appearance-slider-ends"><span>Más oscura</span><span>Más clara</span></div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">TRANSPARENCIA DE TARJETAS</div>
+                <span class="appearance-value" id="bg-card-transparency-text">12 %</span>
+              </div>
+              <input type="range" id="bg-card-transparency" min="0" max="85" step="1">
+              <div class="appearance-slider-ends"><span>Sólidas</span><span>Más transparentes</span></div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">DIFUMINADO DEL FONDO</div>
+                <span class="appearance-value" id="bg-card-blur-text">8 px</span>
+              </div>
+              <input type="range" id="bg-card-blur" min="0" max="24" step="1">
+              <div class="appearance-slider-ends"><span>Nítido</span><span>Desenfocado</span></div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">FONDO TRANSLÚCIDO</div>
+                <span class="appearance-value" id="translucent-state">Desactivado</span>
+              </div>
+              <div class="s-row inline-row">
+                <div class="s-desc">Deja ver el escritorio a través del panel de contenido. Excluyente con la imagen de fondo.</div>
+                <button class="tog" id="tog-translucent" type="button" aria-label="Activar fondo translúcido"></button>
+              </div>
+              <div class="perf-row">
+                <span class="s-desc">Rendimiento</span>
+                <div class="seg perf-seg" role="group" aria-label="Rendimiento del fondo translúcido">
+                  <button class="seg-btn" type="button" data-perf="high">Fluido</button>
+                  <button class="seg-btn" type="button" data-perf="balanced">Equilibrado</button>
+                  <button class="seg-btn" type="button" data-perf="low">Optimizado</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="s-row inline-row">
+                <div>
+                  <div class="s-lbl">BORDE REDONDEADO</div>
+                  <div class="s-desc">Marco fino integrado con los paneles izquierdo y derecho; el contenido queda recuadrado.</div>
+                </div>
+                <button class="tog" id="tog-rounded-frame" type="button" aria-label="Borde redondeado"></button>
+              </div>
+            </div>
+
+            <div class="appearance-block">
+              <div class="appearance-slider-head">
+                <div class="s-lbl">TRANSPARENCIA DE WIDGETS</div>
+                <span class="appearance-value" id="widget-transparency-text">12 %</span>
+              </div>
+              <input type="range" id="widget-transparency" min="0" max="85" step="1">
+              <div class="appearance-slider-ends"><span>Opacos</span><span>Más transparentes</span></div>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">PANTALLA DEL MÓVIL</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Atenuar pantalla tras</div><div class="s-desc">Minutos sin tocar el móvil; 0 = nunca</div></div>
+              <input type="number" id="dim-minutes" class="si" min="0" max="60" style="width:64px">
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Fondo</div><div class="s-desc">Imagen enviada al móvil</div></div>
+              <div class="row gap">
+                <button class="btn" id="btn-bg"><span>Cambiar</span></button>
+                <button class="btn" id="btn-bg-reset"><span>Restaurar</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">BARRA SUPERIOR</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Mostrar barra</div><div class="s-desc">Hora, página, conexión y batería</div></div>
+              <button class="tog" id="tog-topbar"></button>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">DENSIDAD</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Tamaño de widgets</div><div class="s-desc">70 % pequeño · 130 % grande</div></div>
+              <div class="row gap">
+                <input type="range" id="widget-scale" min="70" max="130" step="5" style="width:110px">
+                <span id="widget-scale-text" class="muted small">100 %</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">PANTALLA Y CUADRÍCULA</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Brillo del móvil</div><div class="s-desc">Se aplica mientras DeskPH está abierto</div></div>
+              <div class="row gap">
+                <input type="range" id="brightness" min="10" max="100" step="1" style="width:118px">
+                <span id="brightness-text" class="brightness-badge">100 %</span>
+              </div>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Cuadrícula horizontal</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
+              <div class="grid-size">
+                <input type="number" id="grid-land-cols" class="si" min="3" max="10">
+                <span>×</span>
+                <input type="number" id="grid-land-rows" class="si" min="2" max="8">
+              </div>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Cuadrícula vertical</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
+              <div class="grid-size">
+                <input type="number" id="grid-port-cols" class="si" min="3" max="10">
+                <span>×</span>
+                <input type="number" id="grid-port-rows" class="si" min="2" max="8">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" data-tab="sistema">
+          <div class="s-sec">
+            <div class="s-ttl">INICIO</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Iniciar minimizado</div><div class="s-desc">Arranca oculto en la bandeja</div></div>
+              <button class="tog" id="tog-start-min"></button>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Iniciar con Windows</div><div class="s-desc">Tarea programada al iniciar sesión</div></div>
+              <button class="tog" id="tog-autostart"></button>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">DESCONEXIÓN</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Al desconectar el PC</div><div class="s-desc">Qué muestra el móvil</div></div>
+              <select id="disconnect-mode" class="si" style="width:110px">
+                <option value="clock">Reloj</option>
+                <option value="image">Imagen</option>
+                <option value="background">Fondo</option>
+              </select>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Imagen de desconexión</div><div class="s-desc" id="disconnect-image-text">Sin imagen</div></div>
+              <div class="row gap">
+                <button class="btn" id="btn-disconnect-image"><span>Elegir</span></button>
+                <button class="btn" id="btn-disconnect-clear"><span>Quitar</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">RENDIMIENTO</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Animaciones</div><div class="s-desc">Cambio de página en el móvil y el editor</div></div>
+              <button class="tog" id="tog-animations"></button>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Iconos de procesos</div><div class="s-desc">Extrae el icono real de cada ejecutable</div></div>
+              <button class="tog" id="tog-process-icons"></button>
+            </div>
+          </div>
+
+          <div class="s-sec">
+            <div class="s-ttl">IDIOMA</div>
+            <div class="row wrap gap">
+              <button class="btn lang on" data-lang="es">Español</button>
+              <button class="btn lang" data-lang="en">English</button>
+              <button class="btn lang" data-lang="zh">中文</button>
+              <button class="btn lang" data-lang="ja">日本語</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" data-tab="dispositivos">
+          <div class="s-sec">
+            <div class="s-ttl">DISPOSITIVOS</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Dispositivo activo</div><div class="s-desc">USB o ADB por Wi-Fi</div></div>
+              <select id="device-select" class="si" style="width:150px"></select>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Wi-Fi</div><div class="s-desc">IP:puerto del móvil</div></div>
+              <div class="row gap">
+                <input id="wifi-address" class="si" style="width:118px" placeholder="192.168.1.20:5555">
+                <button class="btn" id="btn-wifi-connect"><span>Conectar</span></button>
+              </div>
+            </div>
+            <div class="row gap" style="padding-top:7px">
+              <button class="btn" id="btn-devices-refresh"><span>Actualizar dispositivos</span></button>
+              <button class="btn" id="btn-wifi-enable"><span>Activar Wi-Fi por USB</span></button>
+            </div>
+          </div>
+          <div class="s-sec">
+            <div class="s-ttl">SISTEMA</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Temperatura CPU</div><div class="s-desc" id="cpu-temp-text">n/d</div></div>
+              <button class="btn" id="btn-cpu-temp"><span>Activar</span></button>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Salir de DeskPH</div><div class="s-desc">Cierra el programa y apaga el móvil</div></div>
+              <button class="btn danger" id="btn-quit"><span>Salir</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" data-tab="obs">
+          <div class="s-sec">
+            <div class="s-ttl">CONEXIÓN OBS</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Activar OBS</div><div class="s-desc">OBS Studio → Herramientas → WebSocket</div></div>
+              <button class="tog" id="tog-obs"></button>
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Host</div><div class="s-desc">127.0.0.1 para este PC</div></div>
+              <input id="obs-host" class="si" style="width:130px" value="127.0.0.1">
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Puerto</div><div class="s-desc">Por defecto 4455</div></div>
+              <input id="obs-port" class="si" type="number" min="1" max="65535" style="width:86px" value="4455">
+            </div>
+            <div class="s-row">
+              <div><div class="s-lbl">Contraseña</div><div class="s-desc">La misma que muestra OBS</div></div>
+              <input id="obs-password" class="si" type="password" style="width:150px">
+            </div>
+            <div class="row gap" style="padding-top:6px">
+              <button class="btn" id="btn-obs-connect"><span>Conectar</span></button>
+              <button class="btn" id="btn-obs-refresh"><span>Actualizar</span></button>
+            </div>
+            <div id="obs-status" class="s-desc" style="padding-top:8px">Desconectado</div>
+          </div>
+          <div class="s-sec">
+            <div class="s-ttl">CONTROLES</div>
+            <div class="s-row">
+              <div><div class="s-lbl">Escena</div><div class="s-desc" id="obs-version">—</div></div>
+              <select id="obs-scene" class="si" style="width:150px"></select>
+            </div>
+            <div class="row gap" style="padding-top:8px">
+              <button class="btn" id="btn-obs-stream"><span>Transmisión</span></button>
+              <button class="btn" id="btn-obs-record"><span>Grabación</span></button>
+              <button class="btn" id="btn-obs-vcam"><span>Cámara virtual</span></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmación custom (sin diálogos del sistema) -->
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="confirm-card">
+      <div class="confirm-mark"><i data-icon="triangle-alert"></i></div>
+      <div class="confirm-copy">
+        <div class="confirm-title" id="confirm-title">Confirmar</div>
+        <div class="confirm-message" id="confirm-message"></div>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn" id="confirm-cancel">Cancelar</button>
+        <button class="btn danger" id="confirm-ok">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Imagen ampliada del widget -->
+  <div id="image-overlay" class="overlay hidden">
+    <div class="lightbox">
+      <img id="lightbox-image" alt="">
+    </div>
+  </div>
+
+  <!-- Recorte de imagen -->
+  <div id="crop-overlay" class="overlay hidden">
+    <div class="crop-card">
+      <div class="crop-head">
+        <div class="modal-title">RECORTAR IMAGEN</div>
+        <button class="wbtn" id="crop-close" aria-label="Cerrar"><i data-icon="x"></i></button>
+      </div>
+      <div id="crop-stage" class="crop-stage">
+        <img id="crop-image" alt="">
+        <div id="crop-box" class="crop-box"><i class="crop-handle"></i></div>
+      </div>
+      <div class="crop-actions">
+        <button class="btn" id="crop-cancel"><span>Cancelar</span></button>
+        <button class="btn primary" id="crop-apply"><span>Aplicar recorte</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de aplicaciones -->
+  <div id="apps-overlay" class="overlay hidden">
+    <div id="apps-modal" class="modal wide">
+      <div class="modal-head">
+        <div class="modal-title">ELEGIR PROGRAMA</div>
+        <button class="wbtn" id="apps-close" aria-label="Cerrar"><i data-icon="x"></i></button>
+      </div>
+      <div class="apps-search-wrap">
+        <i data-icon="search" data-icon-class="apps-search-ic"></i>
+        <input id="apps-search" class="si" placeholder="Buscar aplicación…">
+      </div>
+      <div id="apps-list" class="app-grid"></div>
+      <div id="apps-status" class="muted small apps-foot">Listo</div>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

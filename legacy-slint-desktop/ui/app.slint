@@ -1,0 +1,1730 @@
+import { ScrollView, Slider } from "std-widgets.slint";
+
+export global Theme {
+    in-out property <color> accent: #e53955;
+}
+
+export struct WidgetData {
+    id: string,
+    kind: string,
+    label: string,
+    icon: string,
+    value: string,
+    detail: string,
+    checklist: [string],
+    metric: string,
+    selected: bool,
+    x: int,
+    y: int,
+    w: int,
+    h: int,
+    action-type: string,
+    action-target: string,
+    action-args: string,
+    options-text: string,
+    preview-x: length,
+    preview-y: length,
+    preview-w: length,
+    preview-h: length,
+}
+
+export struct PageData {
+    id: string,
+    name: string,
+    selected: bool,
+}
+
+component PillButton inherits Rectangle {
+    in property <string> label: "";
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 28px;
+    border-radius: 7px;
+    background: !root.enabled ? #101018 : (touch.pressed ? (root.primary ? Theme.accent.darker(0.2) : #20202c) : (touch.has-hover ? (root.primary ? Theme.accent.brighter(0.15) : #232334) : (root.primary ? Theme.accent : #191924)));
+    border-width: 1px;
+    border-color: root.primary ? Theme.accent : #2a2a3a;
+    opacity: root.enabled ? 1.0 : 0.4;
+
+    animate background { duration: 120ms; }
+    animate border-color { duration: 120ms; }
+    animate opacity { duration: 120ms; }
+
+    Text {
+        width: 100%;
+        height: 100%;
+        text: root.label;
+        color: root.primary ? #ffffff : #d8d8e4;
+        font-size: 11px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+component WindowControl inherits Rectangle {
+    in property <string> kind: "min";
+    in property <bool> danger: false;
+    callback clicked();
+
+    width: 46px;
+    height: 32px;
+    border-radius: 6px;
+    background: touch.has-hover ? (root.danger ? #d32f4a : #262635) : transparent;
+
+    animate background { duration: 120ms; }
+
+    if root.kind == "min": Rectangle {
+        x: (root.width - 12px) / 2;
+        y: (root.height - 2px) / 2;
+        width: 12px;
+        height: 2px;
+        border-radius: 1px;
+        background: #e8e8f0;
+    }
+
+    if root.kind == "max": Rectangle {
+        x: (root.width - 12px) / 2;
+        y: (root.height - 10px) / 2;
+        width: 12px;
+        height: 10px;
+        border-width: 1.5px;
+        border-color: #e8e8f0;
+        background: transparent;
+    }
+
+    if root.kind == "close": Path {
+        x: (root.width - 14px) / 2;
+        y: (root.height - 14px) / 2;
+        width: 14px;
+        height: 14px;
+        commands: "M 2 2 L 12 12 M 12 2 L 2 12";
+        stroke: root.danger && touch.has-hover ? #ffffff : #e8e8f0;
+        stroke-width: 1.6px;
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Toggle inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled();
+
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
+    background: root.checked ? Theme.accent : #262b38;
+
+    animate background { duration: 150ms; }
+
+    Rectangle {
+        width: 12px;
+        height: 12px;
+        y: 3px;
+        x: root.checked ? 19px : 3px;
+        border-radius: 6px;
+        background: #ffffff;
+
+        animate x { duration: 150ms; }
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled();
+        }
+    }
+}
+
+component TextField inherits Rectangle {
+    in property <string> value: "";
+    callback edited(string);
+
+    height: 30px;
+    border-radius: 6px;
+    background: #0a0a11;
+    border-width: 1px;
+    border-color: #262636;
+
+    changed value => { ti.text = root.value; }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        alignment: center;
+
+        ti := TextInput {
+            width: 100%;
+            height: 100%;
+            text: root.value;
+            init => { self.text = root.value; }
+            color: #f1f1f5;
+            font-size: 12px;
+            vertical-alignment: center;
+            single-line: true;
+            edited => { root.edited(self.text); }
+        }
+    }
+}
+
+component LabeledField inherits VerticalLayout {
+    in property <string> label: "";
+    in property <string> value: "";
+    callback edited(string);
+
+    alignment: start;
+    spacing: 3px;
+
+    Text {
+        text: root.label;
+        color: #767688;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    TextField {
+        value: root.value;
+        edited(value) => { root.edited(value); }
+    }
+}
+
+component SectionHeader inherits HorizontalLayout {
+    in property <string> label: "";
+
+    spacing: 8px;
+    alignment: center;
+
+    Text {
+        text: root.label;
+        color: #767688;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+    }
+
+    Rectangle {
+        horizontal-stretch: 1;
+        height: 1px;
+        background: #1e1e2b;
+    }
+}
+
+component PageRow inherits Rectangle {
+    in property <PageData> data;
+    callback select();
+
+    height: 32px;
+    border-radius: 6px;
+    background: data.selected ? #241a2b : (touch.has-hover ? #16161f : transparent);
+    border-width: 1px;
+    border-color: data.selected ? Theme.accent : #1c1c28;
+
+    animate background { duration: 120ms; }
+    animate border-color { duration: 120ms; }
+
+    Rectangle {
+        x: 0px;
+        y: 6px;
+        width: 3px;
+        height: root.height - 12px;
+        border-radius: 2px;
+        background: data.selected ? Theme.accent : transparent;
+    }
+
+    Text {
+        width: 100%;
+        height: 100%;
+        text: data.name;
+        color: data.selected ? #ffffff : #c8c8d4;
+        font-size: 12px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.select(); }
+    }
+}
+
+component WidgetCard inherits Rectangle {
+    in property <WidgetData> data;
+    in property <length> cell-w: 150px;
+    in property <length> cell-h: 126px;
+    callback select();
+    callback drag-by(int, int);
+
+    property <length> press-x: 0px;
+    property <length> press-y: 0px;
+    property <int> reported-x: 0;
+    property <int> reported-y: 0;
+    property <bool> dragging: false;
+
+    background: root.dragging ? #1b1b26f2 : (data.selected ? #2a172fc8 : (area.has-hover ? #15151fd8 : #101018b8));
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: root.dragging ? Theme.accent.brighter(0.4) : (data.selected ? Theme.accent : #ffffff35);
+    clip: true;
+    drop-shadow-color: #00000080;
+    drop-shadow-blur: root.dragging ? 30px : (data.selected ? 16px : 0px);
+    drop-shadow-offset-y: root.dragging ? 12px : (data.selected ? 6px : 0px);
+
+    // No x/y animation on purpose: during drags and resizes the card must
+    // follow the pointer and the corner grip exactly, without easing lag.
+    animate background { duration: 120ms; }
+    animate border-color { duration: 120ms; }
+    animate drop-shadow-blur { duration: 120ms; }
+
+    VerticalLayout {
+        padding: 9px;
+        spacing: 3px;
+
+        HorizontalLayout {
+            spacing: 6px;
+
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 5px;
+                background: Theme.accent.with-alpha(0.15);
+
+                Text {
+                    width: 100%;
+                    height: 100%;
+                    text: data.icon;
+                    color: Theme.accent.brighter(0.4);
+                    font-size: 9px;
+                    font-weight: 800;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: data.label;
+                color: #c8c8d6;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.8px;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+        }
+
+        Text {
+            text: data.value;
+            color: #ffffff;
+            font-size: data.kind == "clock" ? 26px : (data.kind == "chart" ? 20px : 16px);
+            font-weight: 750;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+
+        if data.kind == "chart": Text {
+            text: "▁▂▃▅▆▇";
+            color: Theme.accent;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        if data.kind == "checklist": VerticalLayout {
+            spacing: 2px;
+
+            for item in data.checklist: HorizontalLayout {
+                spacing: 5px;
+                alignment: start;
+
+                Rectangle {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 2px;
+                    border-width: 1px;
+                    border-color: Theme.accent.brighter(0.4);
+                    background: Theme.accent.with-alpha(0.13);
+                }
+
+                Text {
+                    text: item;
+                    color: #d8d8e4;
+                    font-size: 9px;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        Text {
+            text: data.detail;
+            color: #9a9aab;
+            font-size: 9px;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+    }
+
+    area := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: root.dragging ? grabbing : grab;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                root.dragging = true;
+                root.press-x = root.x + self.mouse-x;
+                root.press-y = root.y + self.mouse-y;
+                root.reported-x = 0;
+                root.reported-y = 0;
+                root.select();
+            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.dragging = false;
+            }
+        }
+        moved => {
+            if (root.dragging) {
+                let px = root.x + self.mouse-x;
+                let py = root.y + self.mouse-y;
+                let total-x = round((px - root.press-x) / root.cell-w);
+                let total-y = round((py - root.press-y) / root.cell-h);
+                let step-x = total-x - root.reported-x;
+                let step-y = total-y - root.reported-y;
+                if (step-x != 0 || step-y != 0) {
+                    root.drag-by(step-x, step-y);
+                    root.reported-x = total-x;
+                    root.reported-y = total-y;
+                }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "DeskPH";
+    icon: @image-url("../assets/icon.png");
+    no-frame: root.borderless;
+    resize-border-width: 6px;
+    preferred-width: 1560px;
+    preferred-height: 920px;
+    min-width: 1280px;
+    min-height: 760px;
+    background: #08080e;
+
+    in-out property <[WidgetData]> widgets: [];
+    in-out property <[PageData]> pages: [];
+    in-out property <WidgetData> selected-widget-data: {
+        id: "",
+        kind: "",
+        label: "",
+        icon: "",
+        value: "",
+        detail: "",
+        checklist: [],
+        metric: "",
+        selected: false,
+        x: 0,
+        y: 0,
+        w: 1,
+        h: 1,
+        action-type: "",
+        action-target: "",
+        action-args: "",
+        options-text: "",
+        preview-x: 0px,
+        preview-y: 0px,
+        preview-w: 0px,
+        preview-h: 0px,
+    };
+    in-out property <bool> has-widget: false;
+    in-out property <bool> confirm-page-delete: false;
+    in-out property <bool> confirm-widget-delete: false;
+    in-out property <bool> landscape: true;
+    in-out property <image> custom-bg;
+    in-out property <bool> has-custom-bg: false;
+    in-out property <length> canvas-width: 900px;
+    in-out property <length> canvas-height: 506px;
+    in-out property <int> columns: 6;
+    in-out property <int> rows: 4;
+    in-out property <length> left-panel-width: 264px;
+    in-out property <length> right-panel-width: 320px;
+    property <length> resize-press-x: 0px;
+    property <length> resize-press-y: 0px;
+    property <int> resize-reported-x: 0;
+    property <int> resize-reported-y: 0;
+    property <[int]> col-lines: [0, 1, 2, 3, 4, 5];
+    property <[int]> row-lines: [0, 1, 2, 3, 4, 5];
+    in-out property <string> current-page-name: "Inicio";
+    in-out property <string> current-page-id: "";
+    in-out property <bool> connected: false;
+    in-out property <bool> pending: false;
+    in-out property <string> status-text: "PC desconectado";
+    in-out property <string> app-status: "";
+    in-out property <string> opencode-status: "";
+    in-out property <string> clock: "--:--";
+    in-out property <string> battery: "BAT --";
+    in-out property <bool> autostart: false;
+    in-out property <string> autostart-label: "Iniciar con Windows";
+    in-out property <bool> start-minimized: false;
+    in-out property <bool> borderless: true;
+    in-out property <string> cpu-temp-text: "n/d";
+    in-out property <bool> cpu-temp-available: false;
+    property <bool> window-dragging: false;
+
+    callback select-page(string);
+    callback add-page();
+    callback delete-page();
+    callback duplicate-page();
+    callback rename-page(string, string);
+    callback select-widget(string);
+    callback add-widget(string);
+    callback delete-widget(string);
+    callback update-widget-label(string, string);
+    callback update-widget-icon(string, string);
+    callback update-widget-metric(string, string);
+    callback update-widget-options(string, string);
+    callback update-widget-action(string, string, string, string);
+    callback test-widget-action(string);
+    callback move-widget(string, int, int);
+    callback resize-widget(string, int, int);
+    callback set-orientation(bool);
+    callback save();
+    callback undo();
+    callback redo();
+    callback duplicate-widget(string);
+    callback pick-accent(int);
+    callback set-dim-minutes(string);
+    callback open-settings();
+    callback close-settings();
+    callback set-animations(bool);
+    callback set-process-icons(bool);
+    callback preview-accent(float, float, float);
+    callback apply-custom-accent(float, float, float);
+    in-out property <bool> can-undo: false;
+    in-out property <bool> can-redo: false;
+    in-out property <int> accent-index: 0;
+    in-out property <string> dim-minutes-text: "3";
+    in-out property <bool> settings-open: false;
+    in-out property <bool> animations-enabled: true;
+    in-out property <bool> process-icons-enabled: true;
+    in-out property <float> custom-r: 229;
+    in-out property <float> custom-g: 57;
+    in-out property <float> custom-b: 85;
+    in-out property <color> custom-accent: #e53955;
+    in-out property <float> page-fade: 1;
+    callback send();
+    callback set-autostart(bool);
+    callback set-start-minimized(bool);
+    callback pick-background();
+    callback reset-background();
+    callback activate-cpu-temp();
+    callback begin-window-drag();
+    callback drag-window();
+    callback end-window-drag();
+    callback minimize-window();
+    callback maximize-window();
+    callback close-window();
+
+    VerticalLayout {
+        Rectangle {
+            height: 52px;
+            background: @linear-gradient(180deg, #0e0e17 0%, #0a0a11 100%);
+            border-width: 1px;
+            border-color: #1c1c28;
+            drop-shadow-color: #00000070;
+            drop-shadow-blur: 14px;
+            drop-shadow-offset-y: 4px;
+
+            HorizontalLayout {
+                width: 100%;
+                height: 100%;
+                padding-left: 14px;
+                padding-right: 6px;
+                alignment: space-between;
+                cross-axis-alignment: center;
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+                    cross-axis-alignment: center;
+
+                    Rectangle {
+                        width: 272px;
+                        height: 100%;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: center;
+
+                            Image {
+                                width: 22px;
+                                height: 22px;
+                                source: @image-url("../assets/icon.png");
+                                image-fit: contain;
+                            }
+
+                            Text {
+                                text: "DESKPH";
+                                color: #f1f1f5;
+                                font-size: 16px;
+                                font-weight: 800;
+                                letter-spacing: 1px;
+                            }
+                        }
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            mouse-cursor: move;
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                                    root.window-dragging = true;
+                                    root.begin-window-drag();
+                                } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                                    if (root.window-dragging) {
+                                        root.window-dragging = false;
+                                        root.end-window-drag();
+                                    }
+                                }
+                            }
+                            moved => {
+                                if (root.window-dragging) {
+                                    root.drag-window();
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { width: 1px; height: 20px; background: #20202d; }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+
+                        Rectangle {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 4px;
+                            background: root.connected ? #54d38a : #ff6b6b;
+
+                            animate background { duration: 200ms; }
+                        }
+
+                        Rectangle {
+                            height: 24px;
+                            border-radius: 12px;
+                            background: #12121b;
+                            border-width: 1px;
+                            border-color: #20202d;
+
+                            HorizontalLayout {
+                                height: 100%;
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                alignment: center;
+                                cross-axis-alignment: center;
+
+                                Text {
+                                    text: root.status-text;
+                                    color: #9a9aac;
+                                    font-size: 10px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            height: 20px;
+                            border-radius: 10px;
+                            background: #ffb02018;
+                            border-width: 1px;
+                            border-color: #ffb02055;
+                            visible: root.pending;
+
+                            HorizontalLayout {
+                                width: 100%;
+                                height: 100%;
+                                padding-left: 9px;
+                                padding-right: 9px;
+                                alignment: center;
+                                cross-axis-alignment: center;
+
+                                Text {
+                                    text: "SIN ENVIAR";
+                                    color: #ffb020;
+                                    font-size: 8px;
+                                    font-weight: 800;
+                                    letter-spacing: 0.8px;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                TouchArea {
+                    horizontal-stretch: 1;
+                    height: 100%;
+                    mouse-cursor: move;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                            root.window-dragging = true;
+                            root.begin-window-drag();
+                        } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                            if (root.window-dragging) {
+                                root.window-dragging = false;
+                                root.end-window-drag();
+                            }
+                        }
+                    }
+                    moved => {
+                        if (root.window-dragging) {
+                            root.drag-window();
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+                    cross-axis-alignment: center;
+
+                    PillButton {
+                        width: 92px;
+                        label: "Vertical";
+                        primary: !root.landscape;
+                        clicked => { root.set-orientation(false); }
+                    }
+
+                    PillButton {
+                        width: 92px;
+                        label: "Horizontal";
+                        primary: root.landscape;
+                        clicked => { root.set-orientation(true); }
+                    }
+
+                    Rectangle { width: 1px; height: 20px; background: #20202d; }
+
+                    PillButton {
+                        width: 80px;
+                        label: "Deshacer";
+                        enabled: root.can-undo;
+                        clicked => { root.undo(); }
+                    }
+
+                    PillButton {
+                        width: 80px;
+                        label: "Rehacer";
+                        enabled: root.can-redo;
+                        clicked => { root.redo(); }
+                    }
+
+                    PillButton {
+                        width: 92px;
+                        label: "Guardar";
+                        clicked => { root.save(); }
+                    }
+
+                    PillButton {
+                        width: 92px;
+                        label: "Enviar";
+                        primary: true;
+                        clicked => { root.send(); }
+                    }
+
+                    PillButton {
+                        width: 80px;
+                        label: "Ajustes";
+                        clicked => { root.open-settings(); }
+                    }
+
+                    // On Linux the native title bar handles these; keep our
+                    // custom controls only for the borderless Windows window.
+                    if root.borderless: Rectangle { width: 1px; height: 20px; background: #20202d; }
+
+                    if root.borderless: HorizontalLayout {
+                        spacing: 6px;
+                        alignment: end;
+                        cross-axis-alignment: center;
+
+                        WindowControl {
+                            kind: "min";
+                            clicked => { root.minimize-window(); }
+                        }
+                        WindowControl {
+                            kind: "max";
+                            clicked => { root.maximize-window(); }
+                        }
+                        WindowControl {
+                            kind: "close";
+                            danger: true;
+                            clicked => { root.close-window(); }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+
+            Rectangle {
+                width: root.left-panel-width;
+                background: #0b0b12;
+
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+
+                    SectionHeader { label: "PÁGINAS"; }
+
+                    ScrollView {
+                        height: min(232px, root.pages.length * 36px);
+
+                        VerticalLayout {
+                            spacing: 4px;
+
+                            for page[index] in root.pages: PageRow {
+                                data: page;
+                                select => { root.select-page(page.id); }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+
+                        PillButton {
+                            label: "+ Página";
+                            horizontal-stretch: 1;
+                            clicked => { root.add-page(); }
+                        }
+
+                        PillButton {
+                            label: "Duplicar";
+                            horizontal-stretch: 1;
+                            clicked => { root.duplicate-page(); }
+                        }
+                    }
+
+                    SectionHeader { label: "WIDGETS"; }
+
+                    ScrollView {
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 4px;
+
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Reloj"; horizontal-stretch: 1; clicked => { root.add-widget("clock"); } }
+                                PillButton { label: "CPU"; horizontal-stretch: 1; clicked => { root.add-widget("cpu"); } }
+                                PillButton { label: "GPU"; horizontal-stretch: 1; clicked => { root.add-widget("gpu"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "RAM"; horizontal-stretch: 1; clicked => { root.add-widget("ram"); } }
+                                PillButton { label: "Disco"; horizontal-stretch: 1; clicked => { root.add-widget("disk"); } }
+                                PillButton { label: "Clima"; horizontal-stretch: 1; clicked => { root.add-widget("weather"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Uptime"; horizontal-stretch: 1; clicked => { root.add-widget("uptime"); } }
+                                PillButton { label: "Red"; horizontal-stretch: 1; clicked => { root.add-widget("network"); } }
+                                PillButton { label: "Batería"; horizontal-stretch: 1; clicked => { root.add-widget("battery"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Temp CPU"; horizontal-stretch: 1; clicked => { root.add-widget("cpu_temp"); } }
+                                PillButton { label: "Temp GPU"; horizontal-stretch: 1; clicked => { root.add-widget("gpu_temp"); } }
+                                PillButton { label: "VRAM"; horizontal-stretch: 1; clicked => { root.add-widget("gpu_mem"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Humedad"; horizontal-stretch: 1; clicked => { root.add-widget("humidity"); } }
+                                PillButton { label: "Viento"; horizontal-stretch: 1; clicked => { root.add-widget("wind"); } }
+                                PillButton { label: "Volumen"; horizontal-stretch: 1; clicked => { root.add-widget("volume"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Tokens IN"; horizontal-stretch: 1; clicked => { root.add-widget("tokens_in"); } }
+                                PillButton { label: "Tokens OUT"; horizontal-stretch: 1; clicked => { root.add-widget("tokens_out"); } }
+                                PillButton { label: "Modelo"; horizontal-stretch: 1; clicked => { root.add-widget("model"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Gráf. CPU"; horizontal-stretch: 1; clicked => { root.add-widget("chart_cpu"); } }
+                                PillButton { label: "Gráf. GPU"; horizontal-stretch: 1; clicked => { root.add-widget("chart_gpu"); } }
+                                PillButton { label: "Procesos"; horizontal-stretch: 1; clicked => { root.add-widget("processes"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Música"; horizontal-stretch: 1; clicked => { root.add-widget("media"); } }
+                                PillButton { label: "OpenCode"; horizontal-stretch: 1; clicked => { root.add-widget("opencode"); } }
+                                PillButton { label: "Controles"; horizontal-stretch: 1; clicked => { root.add-widget("controls"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "App"; horizontal-stretch: 1; clicked => { root.add-widget("app"); } }
+                                PillButton { label: "Notas"; horizontal-stretch: 1; clicked => { root.add-widget("notes"); } }
+                                PillButton { label: "Timer"; horizontal-stretch: 1; clicked => { root.add-widget("timer"); } }
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                PillButton { label: "Checklist"; horizontal-stretch: 1; clicked => { root.add-widget("checklist"); } }
+                                PillButton { label: "Pomodoro"; horizontal-stretch: 1; clicked => { root.add-widget("pomodoro"); } }
+                                PillButton { label: "Texto"; horizontal-stretch: 1; clicked => { root.add-widget("text"); } }
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 1px; background: #1e1e2b; }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+
+                        Toggle {
+                            checked: root.autostart;
+                            toggled => { root.set-autostart(!root.autostart); }
+                        }
+
+                        Text {
+                            text: root.autostart-label;
+                            color: #b8b8c8;
+                            font-size: 10px;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+
+                        Toggle {
+                            checked: root.start-minimized;
+                            toggled => { root.set-start-minimized(!root.start-minimized); }
+                        }
+
+                        Text {
+                            text: "Iniciar minimizado en la bandeja";
+                            color: #b8b8c8;
+                            font-size: 10px;
+                        }
+                    }
+
+                    Text {
+                        text: root.app-status;
+                        color: #66667a;
+                        font-size: 9px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            left-split := Rectangle {
+                width: 6px;
+                background: left-touch.pressed ? Theme.accent.with-alpha(0.13) : (left-touch.has-hover ? Theme.accent.with-alpha(0.07) : transparent);
+                property <length> press-x: 0px;
+
+                animate background { duration: 120ms; }
+
+                Rectangle {
+                    x: (root.width - 1px) / 2;
+                    y: (root.height - 30px) / 2;
+                    width: 1px;
+                    height: 30px;
+                    border-radius: 1px;
+                    background: left-touch.has-hover || left-touch.pressed ? Theme.accent : #262636;
+
+                    animate background { duration: 120ms; }
+                }
+
+                left-touch := TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    mouse-cursor: col-resize;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            left-split.press-x = self.mouse-x;
+                        }
+                    }
+                    moved => {
+                        if (self.pressed) {
+                            let d = self.mouse-x - left-split.press-x;
+                            left-split.press-x = self.mouse-x;
+                            root.left-panel-width = max(200px, min(420px, root.left-panel-width + d));
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: #08080e;
+
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        alignment: center;
+
+                        Text {
+                            text: root.current-page-name;
+                            color: #f1f1f5;
+                            font-size: 15px;
+                            font-weight: 800;
+                        }
+
+                        Text {
+                            text: root.landscape ? "6 × 4" : "4 × 6";
+                            color: #66667a;
+                            font-size: 9px;
+                            font-weight: 700;
+                        }
+
+                        Rectangle { horizontal-stretch: 1; }
+
+                        Text {
+                            text: root.opencode-status;
+                            color: #8b8b9c;
+                            font-size: 9px;
+                            overflow: elide;
+                            horizontal-stretch: 2;
+                        }
+                    }
+
+                    Rectangle { vertical-stretch: 1; }
+
+                    HorizontalLayout {
+                        alignment: center;
+
+                        Rectangle {
+                            width: root.canvas-width + 16px;
+                            height: root.canvas-height + 16px;
+                            opacity: root.page-fade;
+                            border-radius: 18px;
+                            background: #030306;
+                            border-width: 1px;
+                            border-color: #262636;
+                            drop-shadow-color: #00000090;
+                            drop-shadow-blur: 26px;
+                            drop-shadow-offset-y: 10px;
+
+                            animate opacity { duration: 180ms; }
+
+                            Rectangle {
+                                x: 8px;
+                                y: 8px;
+                                width: root.canvas-width;
+                                height: root.canvas-height;
+                                border-radius: 12px;
+                                clip: true;
+
+                                if root.has-custom-bg: Image {
+                                    width: 100%;
+                                    height: 100%;
+                                    source: root.custom-bg;
+                                    image-fit: cover;
+                                }
+
+                                if !root.has-custom-bg: Image {
+                                    width: 100%;
+                                    height: 100%;
+                                    source: @image-url("../assets/bg_landscape.jpg");
+                                    image-fit: cover;
+                                    visible: root.landscape;
+                                }
+
+                                if !root.has-custom-bg: Image {
+                                    width: 100%;
+                                    height: 100%;
+                                    source: @image-url("../assets/bg_portrait.jpg");
+                                    image-fit: cover;
+                                    visible: !root.landscape;
+                                }
+
+                                Rectangle {
+                                    width: 100%;
+                                    height: 100%;
+                                    background: #00000055;
+                                }
+
+                                for i in root.col-lines: Rectangle {
+                                    visible: i > 0 && i < root.columns;
+                                    x: i * root.canvas-width / root.columns;
+                                    y: 0;
+                                    width: 1px;
+                                    height: 100%;
+                                    background: #ffffff12;
+                                }
+
+                                for j in root.row-lines: Rectangle {
+                                    visible: j > 0 && j < root.rows;
+                                    x: 0;
+                                    y: j * root.canvas-height / root.rows;
+                                    width: 100%;
+                                    height: 1px;
+                                    background: #ffffff12;
+                                }
+
+                                for widget in root.widgets: WidgetCard {
+                                    x: widget.preview-x;
+                                    y: widget.preview-y;
+                                    width: widget.preview-w;
+                                    height: widget.preview-h;
+                                    cell-w: root.canvas-width / root.columns;
+                                    cell-h: root.canvas-height / root.rows;
+                                    data: widget;
+                                    select => { root.select-widget(widget.id); }
+                                    drag-by(dx, dy) => { root.move-widget(widget.id, dx, dy); }
+                                }
+
+                                if root.has-widget: grip-box := Rectangle {
+                                    x: root.selected-widget-data.preview-x + root.selected-widget-data.preview-w - 16px;
+                                    y: root.selected-widget-data.preview-y + root.selected-widget-data.preview-h - 16px;
+                                    width: 18px;
+                                    height: 18px;
+                                    border-radius: 5px;
+                                    background: grip-area.has-hover || grip-area.pressed ? Theme.accent.brighter(0.4) : Theme.accent;
+                                    border-width: 1px;
+                                    border-color: #ffffffcc;
+                                    drop-shadow-color: Theme.accent.with-alpha(0.56);
+                                    drop-shadow-blur: 10px;
+                                    drop-shadow-offset-y: 2px;
+
+                                    animate background { duration: 100ms; }
+
+                                    grip-area := TouchArea {
+                                        property <bool> gripping: false;
+                                        width: 100%;
+                                        height: 100%;
+                                        mouse-cursor: nwse-resize;
+                                        pointer-event(event) => {
+                                            if (event.kind == PointerEventKind.down) {
+                                                grip-area.gripping = true;
+                                                root.resize-press-x = grip-box.x + self.mouse-x;
+                                                root.resize-press-y = grip-box.y + self.mouse-y;
+                                                root.resize-reported-x = 0;
+                                                root.resize-reported-y = 0;
+                                            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                                                grip-area.gripping = false;
+                                            }
+                                        }
+                                        moved => {
+                                            if (grip-area.gripping) {
+                                                let px = grip-box.x + self.mouse-x;
+                                                let py = grip-box.y + self.mouse-y;
+                                                let total-x = round((px - root.resize-press-x) / (root.canvas-width / root.columns));
+                                                let total-y = round((py - root.resize-press-y) / (root.canvas-height / root.rows));
+                                                let step-x = total-x - root.resize-reported-x;
+                                                let step-y = total-y - root.resize-reported-y;
+                                                if (step-x != 0 || step-y != 0) {
+                                                    root.resize-widget(root.selected-widget-data.id, step-x, step-y);
+                                                    root.resize-reported-x = total-x;
+                                                    root.resize-reported-y = total-y;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { vertical-stretch: 1; }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 6px;
+
+                        for page in root.pages: Rectangle {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 4px;
+                            background: page.selected ? Theme.accent : #333342;
+
+                            animate background { duration: 160ms; }
+                        }
+                    }
+
+                    Text {
+                        text: "Arrastra un widget para moverlo · tira de la esquina roja para redimensionar · arrastra los bordes de los paneles para ajustarlos";
+                        color: #55556a;
+                        font-size: 9px;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+
+            right-split := Rectangle {
+                width: 6px;
+                background: right-touch.pressed ? Theme.accent.with-alpha(0.13) : (right-touch.has-hover ? Theme.accent.with-alpha(0.07) : transparent);
+                property <length> press-x: 0px;
+
+                animate background { duration: 120ms; }
+
+                Rectangle {
+                    x: (root.width - 1px) / 2;
+                    y: (root.height - 30px) / 2;
+                    width: 1px;
+                    height: 30px;
+                    border-radius: 1px;
+                    background: right-touch.has-hover || right-touch.pressed ? Theme.accent : #262636;
+
+                    animate background { duration: 120ms; }
+                }
+
+                right-touch := TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    mouse-cursor: col-resize;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down) {
+                            right-split.press-x = self.mouse-x;
+                        }
+                    }
+                    moved => {
+                        if (self.pressed) {
+                            let d = self.mouse-x - right-split.press-x;
+                            right-split.press-x = self.mouse-x;
+                            root.right-panel-width = max(260px, min(460px, root.right-panel-width - d));
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: root.right-panel-width;
+                background: #0b0b12;
+
+                ScrollView {
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 10px;
+                        alignment: start;
+
+                        SectionHeader { label: "PÁGINA"; }
+
+                        LabeledField {
+                            label: "NOMBRE";
+                            value: root.current-page-name;
+                            edited(value) => { root.rename-page(root.current-page-id, value); }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+
+                            if !root.confirm-page-delete: PillButton {
+                                label: "Eliminar página";
+                                enabled: root.pages.length > 1;
+                                horizontal-stretch: 1;
+                                clicked => { root.confirm-page-delete = true; }
+                            }
+
+                            PillButton {
+                                label: "Duplicar";
+                                horizontal-stretch: 1;
+                                clicked => { root.duplicate-page(); }
+                            }
+                        }
+
+                        if root.confirm-page-delete: VerticalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            Text {
+                                text: "¿Eliminar esta página y todos sus widgets?";
+                                color: #ffb020;
+                                font-size: 10px;
+                                wrap: word-wrap;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+
+                                PillButton {
+                                    label: "Cancelar";
+                                    horizontal-stretch: 1;
+                                    clicked => { root.confirm-page-delete = false; }
+                                }
+
+                                PillButton {
+                                    label: "Eliminar";
+                                    primary: true;
+                                    horizontal-stretch: 1;
+                                    clicked => {
+                                        root.confirm-page-delete = false;
+                                        root.delete-page();
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.has-widget: VerticalLayout {
+                            spacing: 10px;
+                            alignment: start;
+
+                            SectionHeader { label: "WIDGET"; }
+
+                            LabeledField {
+                                label: "ETIQUETA";
+                                value: root.selected-widget-data.label;
+                                edited(value) => { root.update-widget-label(root.selected-widget-data.id, value); }
+                            }
+
+                            if root.selected-widget-data.kind == "stat" || root.selected-widget-data.kind == "chart": HorizontalLayout {
+                                spacing: 6px;
+
+                                LabeledField {
+                                    label: "ICONO";
+                                    value: root.selected-widget-data.icon;
+                                    horizontal-stretch: 1;
+                                    edited(value) => { root.update-widget-icon(root.selected-widget-data.id, value); }
+                                }
+
+                                LabeledField {
+                                    label: "MÉTRICA";
+                                    value: root.selected-widget-data.metric;
+                                    horizontal-stretch: 2;
+                                    edited(value) => { root.update-widget-metric(root.selected-widget-data.id, value); }
+                                }
+                            }
+
+                            if root.selected-widget-data.kind != "stat" && root.selected-widget-data.kind != "chart": LabeledField {
+                                label: "ICONO";
+                                value: root.selected-widget-data.icon;
+                                edited(value) => { root.update-widget-icon(root.selected-widget-data.id, value); }
+                            }
+
+                            Text {
+                                text: root.selected-widget-data.kind + "  ·  " + root.selected-widget-data.w + "×" + root.selected-widget-data.h + "  ·  x" + root.selected-widget-data.x + " y" + root.selected-widget-data.y;
+                                color: #66667a;
+                                font-size: 9px;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: center;
+
+                                Text {
+                                    text: "Mover";
+                                    color: #b8b8c8;
+                                    font-size: 10px;
+                                    width: 48px;
+                                }
+
+                                PillButton { label: "←"; height: 34px; horizontal-stretch: 1; clicked => { root.move-widget(root.selected-widget-data.id, -1, 0); } }
+                                PillButton { label: "→"; height: 34px; horizontal-stretch: 1; clicked => { root.move-widget(root.selected-widget-data.id, 1, 0); } }
+                                PillButton { label: "↑"; height: 34px; horizontal-stretch: 1; clicked => { root.move-widget(root.selected-widget-data.id, 0, -1); } }
+                                PillButton { label: "↓"; height: 34px; horizontal-stretch: 1; clicked => { root.move-widget(root.selected-widget-data.id, 0, 1); } }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                alignment: center;
+
+                                Text {
+                                    text: "Tamaño";
+                                    color: #b8b8c8;
+                                    font-size: 10px;
+                                    width: 48px;
+                                }
+
+                                PillButton { label: "− ancho"; height: 34px; horizontal-stretch: 1; clicked => { root.resize-widget(root.selected-widget-data.id, -1, 0); } }
+                                PillButton { label: "+ ancho"; height: 34px; horizontal-stretch: 1; clicked => { root.resize-widget(root.selected-widget-data.id, 1, 0); } }
+                                PillButton { label: "− alto"; height: 34px; horizontal-stretch: 1; clicked => { root.resize-widget(root.selected-widget-data.id, 0, -1); } }
+                                PillButton { label: "+ alto"; height: 34px; horizontal-stretch: 1; clicked => { root.resize-widget(root.selected-widget-data.id, 0, 1); } }
+                            }
+
+                            if root.selected-widget-data.kind == "app": VerticalLayout {
+                                spacing: 8px;
+                                alignment: start;
+
+                                SectionHeader { label: "ACCIÓN"; }
+
+                                HorizontalLayout {
+                                    spacing: 5px;
+                                    PillButton {
+                                        label: "Abrir app";
+                                        primary: root.selected-widget-data.action-type == "launch";
+                                        horizontal-stretch: 1;
+                                        clicked => { root.update-widget-action(root.selected-widget-data.id, "launch", root.selected-widget-data.action-target, root.selected-widget-data.action-args); }
+                                    }
+                                    PillButton {
+                                        label: "URL";
+                                        primary: root.selected-widget-data.action-type == "open_url";
+                                        horizontal-stretch: 1;
+                                        clicked => { root.update-widget-action(root.selected-widget-data.id, "open_url", root.selected-widget-data.action-target, root.selected-widget-data.action-args); }
+                                    }
+                                    PillButton {
+                                        label: "Comando";
+                                        primary: root.selected-widget-data.action-type == "shell";
+                                        horizontal-stretch: 1;
+                                        clicked => { root.update-widget-action(root.selected-widget-data.id, "shell", root.selected-widget-data.action-target, root.selected-widget-data.action-args); }
+                                    }
+                                }
+
+                                LabeledField {
+                                    label: "PROGRAMA / URL / COMANDO";
+                                    value: root.selected-widget-data.action-target;
+                                    edited(value) => { root.update-widget-action(root.selected-widget-data.id, root.selected-widget-data.action-type, value, root.selected-widget-data.action-args); }
+                                }
+
+                                LabeledField {
+                                    label: "ARGUMENTOS";
+                                    value: root.selected-widget-data.action-args;
+                                    edited(value) => { root.update-widget-action(root.selected-widget-data.id, root.selected-widget-data.action-type, root.selected-widget-data.action-target, value); }
+                                }
+
+                                PillButton {
+                                    label: "Probar acción en el PC";
+                                    clicked => { root.test-widget-action(root.selected-widget-data.id); }
+                                }
+                            }
+
+                            if root.selected-widget-data.kind == "notes" || root.selected-widget-data.kind == "text" || root.selected-widget-data.kind == "timer" || root.selected-widget-data.kind == "checklist" || root.selected-widget-data.kind == "pomodoro": VerticalLayout {
+                                spacing: 8px;
+                                alignment: start;
+
+                                SectionHeader { label: root.selected-widget-data.kind == "timer" ? "MINUTOS" : (root.selected-widget-data.kind == "checklist" ? "ELEMENTOS" : (root.selected-widget-data.kind == "pomodoro" ? "TRABAJO / DESCANSO" : "TEXTO")); }
+
+                                LabeledField {
+                                    label: root.selected-widget-data.kind == "timer" ? "DURACIÓN" : (root.selected-widget-data.kind == "checklist" ? "SEPARADOS POR |" : (root.selected-widget-data.kind == "pomodoro" ? "MINUTOS, EJ. 25|5" : "CONTENIDO"));
+                                    value: root.selected-widget-data.options-text;
+                                    edited(value) => { root.update-widget-options(root.selected-widget-data.id, value); }
+                                }
+
+                                if root.selected-widget-data.kind == "checklist": Text {
+                                    text: "Marca los elementos desde el móvil.";
+                                    color: #767688;
+                                    font-size: 9px;
+                                }
+
+                                if root.selected-widget-data.kind == "pomodoro": Text {
+                                    text: "Toca para iniciar o pausar. Mantén pulsado para reiniciar.";
+                                    color: #767688;
+                                    font-size: 9px;
+                                }
+                            }
+
+                            PillButton {
+                                label: "Duplicar widget";
+                                clicked => { root.duplicate-widget(root.selected-widget-data.id); }
+                            }
+
+                            if !root.confirm-widget-delete: PillButton {
+                                label: "Eliminar widget";
+                                clicked => { root.confirm-widget-delete = true; }
+                            }
+
+                            if root.confirm-widget-delete: VerticalLayout {
+                                spacing: 6px;
+                                alignment: start;
+
+                                Text {
+                                    text: "¿Eliminar este widget?";
+                                    color: #ffb020;
+                                    font-size: 10px;
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 6px;
+
+                                    PillButton {
+                                        label: "Cancelar";
+                                        horizontal-stretch: 1;
+                                        clicked => { root.confirm-widget-delete = false; }
+                                    }
+
+                                    PillButton {
+                                        label: "Eliminar";
+                                        primary: true;
+                                        horizontal-stretch: 1;
+                                        clicked => {
+                                            root.confirm-widget-delete = false;
+                                            root.delete-widget(root.selected-widget-data.id);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 8px;
+                            alignment: start;
+
+                            SectionHeader { label: "APARIENCIA"; }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: center;
+
+                                Text { text: "Fondo"; color: #8b8b9c; font-size: 10px; horizontal-stretch: 1; }
+                                Text { text: "Tu imagen"; color: #d8d8e4; font-size: 10px; font-weight: 600; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: center;
+
+                                Text { text: "Conexión"; color: #8b8b9c; font-size: 10px; horizontal-stretch: 1; }
+                                Text { text: "USB"; color: #54d38a; font-size: 10px; font-weight: 700; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: center;
+
+                                Text { text: "Temp CPU"; color: #8b8b9c; font-size: 10px; horizontal-stretch: 1; }
+                                Text { text: root.cpu-temp-text; color: root.cpu-temp-available ? #54d38a : #d8d8e4; font-size: 10px; font-weight: 600; }
+                            }
+
+                            PillButton {
+                                label: root.cpu-temp-available ? "Temperatura CPU activa" : "Activar temperatura CPU";
+                                enabled: !root.cpu-temp-available;
+                                clicked => { root.activate-cpu-temp(); }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+
+                                PillButton {
+                                    label: "Cambiar fondo";
+                                    horizontal-stretch: 2;
+                                    clicked => { root.pick-background(); }
+                                }
+
+                                PillButton {
+                                    label: "Restaurar";
+                                    enabled: root.has-custom-bg;
+                                    horizontal-stretch: 1;
+                                    clicked => { root.reset-background(); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open: Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #000000bd;
+
+        TouchArea {
+            clicked => { root.close-settings(); }
+        }
+
+        panel := Rectangle {
+            x: (root.width - 640px) / 2;
+            y: (root.height - 640px) / 2;
+            width: 640px;
+            height: 640px;
+            border-radius: 16px;
+            background: #0d0d14;
+            border-width: 1px;
+            border-color: #2a2a3a;
+            drop-shadow-color: #000000c0;
+            drop-shadow-blur: 40px;
+
+            TouchArea { }
+
+            VerticalLayout {
+                padding: 20px;
+                spacing: 10px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    cross-axis-alignment: center;
+
+                    Text {
+                        text: "CONFIGURACIÓN";
+                        color: #f1f1f5;
+                        font-size: 16px;
+                        font-weight: 800;
+                        letter-spacing: 1px;
+                    }
+
+                    PillButton {
+                        width: 80px;
+                        label: "Cerrar";
+                        clicked => { root.close-settings(); }
+                    }
+                }
+
+                ScrollView {
+                    vertical-stretch: 1;
+
+                    VerticalLayout {
+                        spacing: 9px;
+
+                        SectionHeader { label: "APARIENCIA"; }
+
+                        Text { text: "Acento"; color: #8b8b9c; font-size: 10px; }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            for c[i] in [#e53955, #ff7a45, #f2c14e, #54d38a, #37c4d9, #4d8dff, #9b6bff, #f06bb5]: Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                border-radius: 11px;
+                                background: c;
+                                border-width: root.accent-index == i ? 2px : 0px;
+                                border-color: #ffffff;
+                                TouchArea { clicked => { root.pick-accent(i); } }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+
+                            Text { text: "Color exacto"; color: #8b8b9c; font-size: 10px; horizontal-stretch: 1; }
+                            Rectangle {
+                                width: 26px;
+                                height: 22px;
+                                border-radius: 6px;
+                                background: root.custom-accent;
+                                border-width: 1px;
+                                border-color: #ffffff66;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Text { text: "R"; color: #8b8b9c; font-size: 10px; width: 12px; }
+                            Slider {
+                                height: 22px;
+                                horizontal-stretch: 1;
+                                minimum: 0;
+                                maximum: 255;
+                                value: root.custom-r;
+                                changed(v) => {
+                                    root.custom-r = v;
+                                    root.preview-accent(root.custom-r, root.custom-g, root.custom-b);
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Text { text: "G"; color: #8b8b9c; font-size: 10px; width: 12px; }
+                            Slider {
+                                height: 22px;
+                                horizontal-stretch: 1;
+                                minimum: 0;
+                                maximum: 255;
+                                value: root.custom-g;
+                                changed(v) => {
+                                    root.custom-g = v;
+                                    root.preview-accent(root.custom-r, root.custom-g, root.custom-b);
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Text { text: "B"; color: #8b8b9c; font-size: 10px; width: 12px; }
+                            Slider {
+                                height: 22px;
+                                horizontal-stretch: 1;
+                                minimum: 0;
+                                maximum: 255;
+                                value: root.custom-b;
+                                changed(v) => {
+                                    root.custom-b = v;
+                                    root.preview-accent(root.custom-r, root.custom-g, root.custom-b);
+                                }
+                            }
+                        }
+
+                        PillButton {
+                            label: "Aplicar color personalizado";
+                            primary: true;
+                            clicked => { root.apply-custom-accent(root.custom-r, root.custom-g, root.custom-b); }
+                        }
+
+                        LabeledField {
+                            label: "ATENUAR PANTALLA TRAS (MIN, 0 = NUNCA)";
+                            value: root.dim-minutes-text;
+                            edited(value) => { root.set-dim-minutes(value); }
+                        }
+
+                        SectionHeader { label: "INICIO"; }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Toggle {
+                                checked: root.start-minimized;
+                                toggled => { root.set-start-minimized(!root.start-minimized); }
+                            }
+                            Text { text: "Iniciar minimizado en la bandeja"; color: #b8b8c8; font-size: 10px; }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Toggle {
+                                checked: root.autostart;
+                                toggled => { root.set-autostart(!root.autostart); }
+                            }
+                            Text { text: root.autostart-label; color: #b8b8c8; font-size: 10px; }
+                        }
+
+                        SectionHeader { label: "RENDIMIENTO"; }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Toggle {
+                                checked: root.animations-enabled;
+                                toggled => { root.set-animations(!root.animations-enabled); }
+                            }
+                            Text { text: "Animaciones al cambiar de página"; color: #b8b8c8; font-size: 10px; }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+                            Toggle {
+                                checked: root.process-icons-enabled;
+                                toggled => { root.set-process-icons(!root.process-icons-enabled); }
+                            }
+                            Text { text: "Iconos de los procesos en el móvil"; color: #b8b8c8; font-size: 10px; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

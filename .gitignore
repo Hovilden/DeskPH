@@ -1,0 +1,33 @@
+# Build output
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+android-app/app/build/
+android-app/build/
+android-app/.gradle/
+android-app/local.properties
+legacy-slint-desktop/target/
+*.exe.old*
+
+# Release artifacts (published in GitHub Releases)
+desktop/dist/
+android-app/dist/
+*.zip
+
+# Local config and secrets
+pc-agent/config.json
+pc-agent/config.json.bak
+pc-agent/node_modules/
+pc-agent/dist/
+.env
+
+# Third-party reference material and optional tool
+reference/
+tools/LibreHardwareMonitor/
+
+# Misc
+*.bak
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+__pycache__/

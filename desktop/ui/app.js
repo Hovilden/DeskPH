@@ -320,6 +320,86 @@
       btn.classList.toggle("on", btn.dataset.perf === (s.bgTranslucentPerf || "high")));
   }
 
+  // Opciones de fondo que solo se muestran cuando su modo está activo
+  // (igual que Crimson.Hov): imagen, translúcido, transparencia y difuminado.
+  function syncAppearanceOptions(s) {
+    if (!s) return;
+    const imageOn = !!s.bgImageEnabled;
+    const translucentOn = !!s.bgTranslucentEnabled && !imageOn;
+    const anyBg = imageOn || translucentOn;
+    const setHidden = (id, hidden) => {
+      const el = $(id);
+      if (el) el.hidden = !!hidden;
+    };
+    setHidden("bg-mode-options", !anyBg);
+    setHidden("bg-image-picker", !imageOn);
+    setHidden("bg-image-brightness-block", !imageOn);
+    setHidden("bg-card-blur-block", !anyBg);
+    setHidden("bg-perf-block", !translucentOn);
+
+    const hasImage = !!s.hasEditorBgImage;
+    const pickBtn = $("btn-editor-bg-pick");
+    if (pickBtn) {
+      const label = pickBtn.querySelector("span");
+      if (label) label.textContent = tr(hasImage ? "Cambiar…" : "Elegir imagen…");
+    }
+    const clearBtn = $("btn-editor-bg-clear");
+    if (clearBtn) clearBtn.hidden = !hasImage;
+    const empty = $("editor-bg-empty");
+    if (empty) empty.hidden = hasImage;
+    const stateHint = $("editor-bg-state");
+    if (stateHint) {
+      stateHint.textContent = tr(hasImage
+        ? "Se muestra dentro del panel de contenido, detrás de la vista previa."
+        : "Todavía no hay una imagen; el fondo usa el color del tema.");
+    }
+    const blurHint = $("bg-card-blur-hint");
+    if (blurHint) {
+      blurHint.textContent = tr(translucentOn
+        ? "Desenfoca el escritorio que se ve detrás del panel translúcido."
+        : "Desenfoca la imagen de fondo. El valor se mantiene al cambiar de modo.");
+    }
+    const perf = s.bgTranslucentPerf || "high";
+    const perfHint = $("bg-perf-hint");
+    if (perfHint) {
+      perfHint.textContent = tr(perf === "low"
+        ? "Optimizado: además desactiva animaciones y transiciones del editor. Consumo mínimo de recursos."
+        : perf === "balanced"
+          ? "Equilibrado: quita el desenfoque de las tarjetas para aligerar el fondo."
+          : "Fluido: mantiene las animaciones y el desenfoque del fondo. Usa más recursos.");
+    }
+    setHidden("disconnect-image-row", (s.disconnectMode || "clock") !== "image");
+  }
+
+  let aboutCat = null;
+
+  function activeSettingsTab() {
+    const btn = document.querySelector("#settings-tabs .tab-edge.active");
+    return btn ? btn.dataset.tab : "apariencia";
+  }
+  function syncAboutCat() {
+    if (aboutCat) aboutCat.setActive(settingsOpen && activeSettingsTab() === "acerca");
+  }
+  function openSettings() {
+    settingsOpen = true;
+    $("settings-overlay").classList.remove("hidden");
+    renderSettings();
+    syncAboutCat();
+  }
+  function closeSettings() {
+    if (!settingsOpen) return;
+    settingsOpen = false;
+    $("settings-overlay").classList.add("hidden");
+    syncAboutCat();
+  }
+  async function openExternal(url) {
+    try {
+      await invoke("open_external", { url });
+    } catch (e) {
+      status("No se pudo abrir el enlace");
+    }
+  }
+
   let confirmResolver = null;
   function askConfirm(message, title, okLabel) {
     $("confirm-message").textContent = message;
@@ -1182,11 +1262,7 @@
     $("tog-bg-image").classList.toggle("on", !!s.bgImageEnabled);
     $("tog-translucent").classList.toggle("on", translucentOn);
     $("tog-rounded-frame").classList.toggle("on", s.roundedFrame !== false);
-    $("editor-bg-state").textContent = s.bgImageEnabled
-      ? (s.hasEditorBgImage ? "Activada" : "Sin imagen")
-      : "Desactivada";
-    $("translucent-state").textContent = translucentOn ? "Activado" : "Desactivado";
-    $("btn-editor-bg-clear").disabled = !s.hasEditorBgImage;
+    syncAppearanceOptions(s);
     if (document.activeElement !== $("grid-land-cols")) $("grid-land-cols").value = s.gridLandscapeColumns;
     if (document.activeElement !== $("grid-land-rows")) $("grid-land-rows").value = s.gridLandscapeRows;
     if (document.activeElement !== $("grid-port-cols")) $("grid-port-cols").value = s.gridPortraitColumns;
@@ -1655,10 +1731,10 @@
     };
     $("btn-min").onclick = () => call("window_minimize");
     $("btn-close").onclick = () => call("window_close");
-    $("btn-settings").onclick = () => { settingsOpen = true; $("settings-overlay").classList.remove("hidden"); renderSettings(); };
-    $("settings-close").onclick = () => { settingsOpen = false; $("settings-overlay").classList.add("hidden"); };
+    $("btn-settings").onclick = openSettings;
+    $("settings-close").onclick = closeSettings;
     $("settings-overlay").addEventListener("click", (e) => {
-      if (e.target === $("settings-overlay")) { settingsOpen = false; $("settings-overlay").classList.add("hidden"); }
+      if (e.target === $("settings-overlay")) closeSettings();
     });
     $("confirm-cancel").onclick = () => closeConfirm(false);
     $("confirm-ok").onclick = () => closeConfirm(true);
@@ -1733,15 +1809,67 @@
       await saveWidgetImage(canvas.toDataURL("image/jpeg", 0.88));
     };
 
+    // Gatito animado de la pestaña "Sobre DeskPH"
+    if (window.DeskPHCat && $("about-cat-root")) {
+      aboutCat = window.DeskPHCat.mount($("about-cat-root"), {
+        getLang: () => LANG,
+        openUrl: (url) => { openExternal(url); },
+      });
+    }
+
     // Pestañas de configuración
     document.querySelectorAll("#settings-tabs .tab-edge").forEach((btn) => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
-        document.querySelectorAll("#settings-tabs .tab-edge").forEach((b) =>
-          b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#settings-tabs .tab-edge").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
         document.querySelectorAll("#settings .tab-panel").forEach((panel) =>
           panel.classList.toggle("hidden", panel.dataset.tab !== tab));
+        const scroll = $("settings-scroll");
+        if (scroll) scroll.scrollTop = 0;
+        syncAboutCat();
       };
+    });
+
+    // Enlaces externos de "Sobre DeskPH"
+    document.querySelectorAll("#settings [data-external]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        openExternal(link.dataset.external || link.getAttribute("href") || "");
+      });
+    });
+
+    // Acordeones legales y de descargo de responsabilidad
+    document.querySelectorAll(".about-panel-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = btn.closest(".about-panel");
+        if (!panel) return;
+        const open = !panel.classList.contains("is-open");
+        panel.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        const body = $(btn.getAttribute("aria-controls")) || panel.querySelector(".about-panel-body");
+        if (body) {
+          body.classList.toggle("is-open", open);
+          body.setAttribute("aria-hidden", open ? "false" : "true");
+        }
+      });
+    });
+    document.querySelectorAll(".about-term-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const term = btn.closest(".about-term");
+        if (!term) return;
+        const open = !term.classList.contains("is-open");
+        term.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        const body = $(btn.getAttribute("aria-controls")) || term.querySelector(".about-term-body");
+        if (body) {
+          body.classList.toggle("is-open", open);
+          body.setAttribute("aria-hidden", open ? "false" : "true");
+        }
+      });
     });
 
     // Vista móvil (solo se renderiza cuando está abierta)
@@ -2434,10 +2562,7 @@
         closeLightbox();
         return;
       }
-      if (e.key === "Escape" && settingsOpen) {
-        settingsOpen = false;
-        $("settings-overlay").classList.add("hidden");
-      }
+      if (e.key === "Escape" && settingsOpen) closeSettings();
       if (e.key === "Escape" && !$("confirm-overlay").classList.contains("hidden")) {
         closeConfirm(false);
       }

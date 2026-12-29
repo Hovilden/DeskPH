@@ -89,6 +89,7 @@ pub fn run() {
             commands::get_editor_background,
             commands::pick_editor_background,
             commands::clear_editor_background,
+            commands::open_external,
             commands::set_widget_options,
             commands::set_device_serial,
             commands::set_wifi_address,

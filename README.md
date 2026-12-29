@@ -28,7 +28,7 @@ Todo está en **[Releases](../../releases/latest)**:
 - **Nativa y ligera:** escritorio en Rust/Tauri (~6,7 MB) con editor propio y app Android en Java sin WebView, pensada para Android 5.1 con pocos recursos.
 - **Local y sin red:** solo USB (`adb forward`), sin servidor web del panel, sin cuenta y sin nube.
 - **Integración con el PC:** telemetría real (CPU/GPU/RAM/disco/red), medios, **OBS WebSocket v5**, apps/comandos, sesiones de **OpenCode**, clima, calendario, imagen, notas, checklist, pomodoro y temporizador.
-- **Estética:** 9 perfiles inspirados en CrimsonHov, marco fino integrado, modo claro/oscuro, fondo de imagen y translucidez.
+- **Estética:** 9 perfiles inspirados en CrimsonHov, marco fino integrado, modo claro/oscuro, fondo de imagen y translucidez, con una sección **Sobre DeskPH** (créditos, legal y gatito de donación).
 
 ## Compilar
 

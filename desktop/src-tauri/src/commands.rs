@@ -708,6 +708,45 @@ pub fn set_bg_translucent_perf(shared: State<SharedState>, history: State<Histor
     });
 }
 
+/// Solo se abren enlaces http(s) con caracteres de URL normales: nada de
+/// comillas, espacios ni comandos que `cmd /C start` pueda interpretar.
+fn is_safe_external_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    if !(lower.starts_with("http://") || lower.starts_with("https://")) {
+        return false;
+    }
+    url.len() <= 2048
+        && url.chars().all(|c| {
+            c.is_ascii_alphanumeric()
+                || "-._~:/?#[]@!$&'()*+,;=%".contains(c)
+        })
+}
+
+#[tauri::command]
+pub fn open_external(url: String) -> Result<(), String> {
+    let url = url.trim();
+    if !is_safe_external_url(url) {
+        return Err("URL no permitida".into());
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let mut command = std::process::Command::new("cmd.exe");
+        command.raw_arg(format!("/C start \"\" \"{url}\""));
+        command.creation_flags(0x08000000);
+        command.spawn().map_err(|error| error.to_string())?;
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(url)
+            .spawn()
+            .map_err(|error| error.to_string())?;
+        Ok(())
+    }
+}
+
 #[tauri::command]
 pub fn get_editor_background(shared: State<SharedState>) -> Option<String> {
     shared
@@ -2081,4 +2120,28 @@ Start-ScheduledTask -TaskName 'DeskPHCPU'
 #[cfg(not(windows))]
 fn activate_cpu_temperature() -> Result<String, String> {
     Err("Solo disponible en Windows".into())
+}
+
+#[cfg(test)]
+mod external_url_tests {
+    use super::is_safe_external_url;
+
+    #[test]
+    fn accepts_http_and_https_links() {
+        assert!(is_safe_external_url("https://ko-fi.com/hovilden"));
+        assert!(is_safe_external_url(
+            "https://www.paypal.com/paypalme/hovilden?x=1&y=2#top"
+        ));
+        assert!(is_safe_external_url("http://linktr.ee/hovil"));
+    }
+
+    #[test]
+    fn rejects_other_schemes_and_shell_characters() {
+        assert!(!is_safe_external_url("file:///C:/Windows/System32/calc.exe"));
+        assert!(!is_safe_external_url("javascript:alert(1)"));
+        assert!(!is_safe_external_url("https://example.com/\" & calc.exe"));
+        assert!(!is_safe_external_url("https://example.com/a b"));
+        assert!(!is_safe_external_url("https://example.com/a|b"));
+        assert!(!is_safe_external_url(""));
+    }
 }

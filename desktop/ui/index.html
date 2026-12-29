@@ -282,359 +282,509 @@
 
   <!-- Ajustes -->
   <div id="settings-overlay" class="overlay hidden">
-    <div id="settings" class="modal">
-      <div class="modal-head">
-        <div class="modal-title">CONFIGURACIÓN</div>
-        <button class="wbtn" id="settings-close" aria-label="Cerrar"><i data-icon="x"></i></button>
-      </div>
-      <div class="settings-tabs" id="settings-tabs">
-        <button class="tab-edge active" data-tab="apariencia"><i data-icon="sun-medium"></i><span>Apariencia</span></button>
-        <button class="tab-edge" data-tab="sistema"><i data-icon="settings"></i><span>Sistema</span></button>
-        <button class="tab-edge" data-tab="dispositivos"><i data-icon="smartphone"></i><span>Dispositivos</span></button>
-        <button class="tab-edge" data-tab="obs"><i data-icon="play"></i><span>OBS</span></button>
-      </div>
-      <div class="modal-body">
+    <div id="settings" class="modal config-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="config-modal-scroll" id="settings-scroll">
+        <div class="config-modal-close-sticky">
+          <button class="wbtn profile-close" id="settings-close" type="button" title="Cerrar" aria-label="Cerrar"><i data-icon="x"></i></button>
+        </div>
+        <h2 class="config-modal-title" id="settings-modal-title">Configuración</h2>
+        <div class="tabs-edge settings-tabs" id="settings-tabs" role="tablist" aria-label="Pestañas de configuración">
+          <button class="tab-edge active" type="button" role="tab" aria-selected="true" data-tab="apariencia">Personalización</button>
+          <button class="tab-edge" type="button" role="tab" aria-selected="false" data-tab="sistema">General</button>
+          <button class="tab-edge" type="button" role="tab" aria-selected="false" data-tab="dispositivos">Dispositivos</button>
+          <button class="tab-edge" type="button" role="tab" aria-selected="false" data-tab="obs">OBS</button>
+          <button class="tab-edge" type="button" role="tab" aria-selected="false" data-tab="acerca">Sobre DeskPH</button>
+        </div>
 
-        <div class="tab-panel" data-tab="apariencia">
-          <div class="s-sec appearance-card">
-            <div class="s-ttl">PERSONALIZACIÓN</div>
+        <div class="config-tab-body" id="settings-body">
 
-            <div class="appearance-block">
-              <div class="s-lbl">PERFIL DE SUPERFICIE</div>
-              <div class="profile-select" id="profile-select">
-                <button class="profile-select-trigger" id="profile-trigger" type="button"
-                        aria-haspopup="listbox" aria-expanded="false" aria-controls="profile-options">
-                  <span class="profile-dots" id="profile-dots"><i></i><i></i><i></i></span>
-                  <span class="profile-select-name" id="profile-current">Crimson</span>
-                  <i data-icon="chevron-down" class="profile-caret"></i>
-                </button>
-                <div class="profile-select-panel">
-                  <div class="profile-select-inner">
-                    <div class="profile-select-list" id="profile-options" role="listbox" aria-label="Perfil de superficie"></div>
+          <!-- ───────── Personalización ───────── -->
+          <div class="tab-panel" data-tab="apariencia">
+            <section class="s-sec appearance-card">
+              <div class="s-ttl">Personalización</div>
+              <p class="s-sub">Tema claro u oscuro, perfil de color, acento, brillo de la interfaz, imagen de fondo o fondo translúcido con transparencia y difuminado de los recuadros. En «Automático» se sigue la preferencia de Windows. El perfil retiñe los grises del programa (con nombres como Midnight o Amethyst) y es independiente del color de acento.</p>
+
+              <div class="appearance-block field">
+                <div class="field-label-row">
+                  <label class="s-lbl" id="theme-label">Tema de la interfaz</label>
+                </div>
+                <div class="seg theme-seg" role="group" aria-labelledby="theme-label">
+                  <button class="seg-btn" type="button" data-theme-mode="auto">Automático</button>
+                  <button class="seg-btn" type="button" data-theme-mode="light">Claro</button>
+                  <button class="seg-btn" type="button" data-theme-mode="dark">Oscuro</button>
+                </div>
+                <p class="s-hint">En «Automático» se sigue la preferencia de Windows.</p>
+              </div>
+
+              <div class="appearance-block field">
+                <div class="field-label-row">
+                  <label class="s-lbl" id="profile-label">Perfil de color</label>
+                </div>
+                <div class="profile-select" id="profile-select">
+                  <button class="profile-select-trigger" id="profile-trigger" type="button"
+                          aria-haspopup="listbox" aria-expanded="false" aria-controls="profile-options">
+                    <span class="profile-dots" id="profile-dots"><i></i><i></i><i></i></span>
+                    <span class="profile-select-name" id="profile-current">Crimson</span>
+                    <i data-icon="chevron-down" data-icon-class="profile-caret"></i>
+                  </button>
+                  <div class="profile-select-panel">
+                    <div class="profile-select-inner">
+                      <div class="profile-select-list" id="profile-options" role="listbox" aria-label="Perfil de color"></div>
+                    </div>
+                  </div>
+                </div>
+                <p class="s-hint profile-hint" id="profile-hint">Grises neutros con acento independiente.</p>
+              </div>
+
+              <div class="appearance-block field">
+                <div class="field-label-row">
+                  <label class="s-lbl" id="accent-label">Color de acento</label>
+                  <span class="appearance-value" id="accent-hex-label">#840000</span>
+                </div>
+                <div class="accent-presets" id="accent-presets" role="group" aria-label="Acentos predefinidos">
+                  <button class="swatch preset-swatch" type="button" data-color="#f5b301" style="background:#f5b301" title="Amarillo" aria-label="Amarillo"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#9146ff" style="background:#9146ff" title="Morado" aria-label="Morado"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#840000" style="background:#840000" title="Rojo" aria-label="Rojo"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#43b581" style="background:#43b581" title="Verde" aria-label="Verde"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#4f9a2f" style="background:#4f9a2f" title="Creeper" aria-label="Creeper"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#ff4f9d" style="background:#ff4f9d" title="Rosa" aria-label="Rosa"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#3b82f6" style="background:#3b82f6" title="Azul" aria-label="Azul"></button>
+                  <button class="swatch preset-swatch" type="button" data-color="#a0522d" style="background:#a0522d" title="Marrón" aria-label="Marrón"></button>
+                </div>
+                <div class="accent-control-row">
+                  <span class="accent-current" id="accent-current" aria-hidden="true"></span>
+                  <input type="range" id="accent-hue" class="accent-hue" min="0" max="359" step="1"
+                         aria-label="Tono del color de acento">
+                  <input type="text" id="accent-hex" class="accent-hex-input" maxlength="7"
+                         spellcheck="false" aria-label="Color de acento en hexadecimal" title="#RRGGBB">
+                </div>
+              </div>
+
+              <div class="appearance-block field">
+                <div class="appearance-slider-head">
+                  <label class="s-lbl" for="ui-brightness">Brillo de la interfaz</label>
+                  <span class="appearance-value" id="ui-brightness-text">100 %</span>
+                </div>
+                <input type="range" id="ui-brightness" min="60" max="140" step="1">
+                <div class="appearance-slider-ends"><span>Más oscuro</span><span>Más claro</span></div>
+                <p class="s-hint">Aclara u oscurece los fondos y superficies del tema activo. 100 % es el valor original.</p>
+              </div>
+
+              <div class="appearance-block field">
+                <div class="toggle-field">
+                  <label class="s-lbl">Imagen de fondo</label>
+                  <button class="tog" id="tog-bg-image" type="button" role="switch" aria-label="Imagen de fondo"></button>
+                </div>
+                <p class="s-hint">Coloca una imagen detrás de los recuadros de opciones. Se guarda en esta PC.</p>
+
+                <div class="toggle-field" style="margin-top:12px">
+                  <label class="s-lbl">Fondo translúcido</label>
+                  <button class="tog" id="tog-translucent" type="button" role="switch" aria-label="Fondo translúcido"></button>
+                </div>
+                <p class="s-hint">Deja ver el escritorio real detrás del panel de contenido, con el tinte de los recuadros. Es excluyente con la imagen de fondo: activar uno apaga el otro.</p>
+
+                <div class="bg-image-options" id="bg-mode-options" hidden>
+                  <div class="bg-image-picker" id="bg-image-picker">
+                    <div class="bg-thumb bg-image-preview" id="editor-bg-thumb" aria-hidden="true"><span class="bg-image-preview-empty" id="editor-bg-empty">Sin imagen</span></div>
+                    <div class="bg-image-actions">
+                      <div class="bg-image-buttons">
+                        <button type="button" class="btn" id="btn-editor-bg-pick"><span>Elegir imagen…</span></button>
+                        <button type="button" class="btn" id="btn-editor-bg-clear"><span>Quitar</span></button>
+                      </div>
+                      <p class="s-hint" id="editor-bg-state">Todavía no hay una imagen; el fondo usa el color del tema.</p>
+                    </div>
+                  </div>
+
+                  <div class="bg-image-sliders">
+                    <div class="field" id="bg-image-brightness-block">
+                      <div class="appearance-slider-head">
+                        <label class="s-lbl" for="bg-image-brightness">Brillo</label>
+                        <span class="appearance-value" id="bg-image-brightness-text">100 %</span>
+                      </div>
+                      <input type="range" id="bg-image-brightness" min="20" max="150" step="1">
+                      <div class="appearance-slider-ends"><span>Más oscura</span><span>Más clara</span></div>
+                    </div>
+
+                    <div class="field" id="bg-card-transparency-block">
+                      <div class="appearance-slider-head">
+                        <label class="s-lbl" for="bg-card-transparency">Transparencia</label>
+                        <span class="appearance-value" id="bg-card-transparency-text">12 %</span>
+                      </div>
+                      <input type="range" id="bg-card-transparency" min="0" max="85" step="1">
+                      <div class="appearance-slider-ends"><span>Opacos</span><span>Más transparentes</span></div>
+                    </div>
+
+                    <div class="field" id="bg-card-blur-block">
+                      <div class="appearance-slider-head">
+                        <label class="s-lbl" for="bg-card-blur">Difuminado</label>
+                        <span class="appearance-value" id="bg-card-blur-text">8 px</span>
+                      </div>
+                      <input type="range" id="bg-card-blur" min="0" max="24" step="1">
+                      <div class="appearance-slider-ends"><span>Nítido</span><span>Más difuminado</span></div>
+                      <p class="s-hint" id="bg-card-blur-hint">Desenfoca la imagen de fondo.</p>
+                    </div>
+                  </div>
+
+                  <div class="field bg-perf-field" id="bg-perf-block" hidden>
+                    <label class="s-lbl" id="bg-perf-label">Rendimiento del fondo</label>
+                    <div class="seg perf-seg" role="group" aria-labelledby="bg-perf-label">
+                      <button class="seg-btn" type="button" data-perf="high">Fluido</button>
+                      <button class="seg-btn" type="button" data-perf="balanced">Equilibrado</button>
+                      <button class="seg-btn" type="button" data-perf="low">Optimizado</button>
+                    </div>
+                    <p class="s-hint" id="bg-perf-hint">Fluido: mantiene las animaciones y el desenfoque del fondo. Usa más recursos.</p>
                   </div>
                 </div>
               </div>
-              <div class="s-desc profile-hint" id="profile-hint">Grises neutros con acento independiente.</div>
-            </div>
 
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">TEMA</div>
-                <span class="appearance-value" id="theme-mode-label">Automático</span>
+              <div class="appearance-block field">
+                <div class="toggle-field">
+                  <label class="s-lbl">Marco redondeado</label>
+                  <button class="tog" id="tog-rounded-frame" type="button" role="switch" aria-label="Marco redondeado"></button>
+                </div>
+                <p class="s-hint">Marco fino integrado con los paneles izquierdo y derecho; el contenido queda recuadrado.</p>
               </div>
-              <div class="seg theme-seg" role="group" aria-label="Tema de la interfaz">
-                <button class="seg-btn" type="button" data-theme-mode="auto">Automático</button>
-                <button class="seg-btn" type="button" data-theme-mode="light">Claro</button>
-                <button class="seg-btn" type="button" data-theme-mode="dark">Oscuro</button>
-              </div>
-            </div>
+            </section>
 
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">COLOR DE ACENTO</div>
-                <span class="appearance-value" id="accent-hex-label">#840000</span>
+            <section class="s-sec">
+              <div class="s-ttl">Pantalla del móvil</div>
+              <p class="s-sub">Brillo, atenuación, fondo, barra superior y transparencia de los widgets que se envían al móvil.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Brillo del móvil</div><div class="s-desc">Se aplica mientras DeskPH está abierto</div></div>
+                <div class="row gap">
+                  <input type="range" id="brightness" min="10" max="100" step="1" style="width:130px">
+                  <span id="brightness-text" class="brightness-badge">100 %</span>
+                </div>
               </div>
-              <div class="accent-presets" id="accent-presets" role="group" aria-label="Acentos predefinidos">
-                <button class="swatch preset-swatch" type="button" data-color="#f5b301" style="background:#f5b301" title="Amarillo" aria-label="Amarillo"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#9146ff" style="background:#9146ff" title="Morado" aria-label="Morado"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#840000" style="background:#840000" title="Rojo" aria-label="Rojo"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#43b581" style="background:#43b581" title="Verde" aria-label="Verde"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#4f9a2f" style="background:#4f9a2f" title="Creeper" aria-label="Creeper"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#ff4f9d" style="background:#ff4f9d" title="Rosa" aria-label="Rosa"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#3b82f6" style="background:#3b82f6" title="Azul" aria-label="Azul"></button>
-                <button class="swatch preset-swatch" type="button" data-color="#a0522d" style="background:#a0522d" title="Marrón" aria-label="Marrón"></button>
+              <div class="s-row">
+                <div><div class="s-lbl">Atenuar pantalla tras</div><div class="s-desc">Minutos sin tocar el móvil; 0 = nunca</div></div>
+                <input type="number" id="dim-minutes" class="si" min="0" max="60" style="width:64px">
               </div>
-              <div class="accent-control-row">
-                <span class="accent-current" id="accent-current"></span>
-                <input type="range" id="accent-hue" class="accent-hue" min="0" max="359" step="1"
-                       aria-label="Tono del color de acento">
-                <input type="text" id="accent-hex" class="accent-hex-input" maxlength="7"
-                       spellcheck="false" aria-label="Color de acento en hexadecimal" title="#RRGGBB">
+              <div class="s-row">
+                <div><div class="s-lbl">Fondo</div><div class="s-desc">Imagen enviada al móvil</div></div>
+                <div class="row gap">
+                  <button class="btn" id="btn-bg"><span>Cambiar</span></button>
+                  <button class="btn" id="btn-bg-reset"><span>Restaurar</span></button>
+                </div>
               </div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">BRILLO DE LA INTERFAZ</div>
-                <span class="appearance-value" id="ui-brightness-text">100 %</span>
+              <div class="s-row">
+                <div><div class="s-lbl">Mostrar barra superior</div><div class="s-desc">Hora, página, conexión y batería</div></div>
+                <button class="tog" id="tog-topbar" type="button" role="switch" aria-label="Mostrar barra superior"></button>
               </div>
-              <input type="range" id="ui-brightness" min="60" max="140" step="1">
-              <div class="appearance-slider-ends"><span>Más oscuro</span><span>Más claro</span></div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">IMAGEN DE FONDO</div>
-                <span class="appearance-value" id="editor-bg-state">Desactivada</span>
-              </div>
-              <div class="bg-picker-row">
-                <div class="bg-thumb" id="editor-bg-thumb" aria-hidden="true"></div>
-                <div class="bg-picker-actions">
-                  <div class="row gap">
-                    <button class="btn" id="btn-editor-bg-pick" type="button"><span>Elegir imagen</span></button>
-                    <button class="btn" id="btn-editor-bg-clear" type="button"><span>Quitar</span></button>
+              <div class="s-row slider-row">
+                <div class="slider-row-inner">
+                  <div class="appearance-slider-head">
+                    <label class="s-lbl" for="widget-transparency">Transparencia de widgets</label>
+                    <span class="appearance-value" id="widget-transparency-text">12 %</span>
                   </div>
-                  <div class="s-desc">Se muestra dentro del panel de contenido, detrás de la vista previa.</div>
-                </div>
-                <button class="tog" id="tog-bg-image" type="button" aria-label="Activar imagen de fondo"></button>
-              </div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">BRILLO DE LA IMAGEN</div>
-                <span class="appearance-value" id="bg-image-brightness-text">100 %</span>
-              </div>
-              <input type="range" id="bg-image-brightness" min="20" max="150" step="1">
-              <div class="appearance-slider-ends"><span>Más oscura</span><span>Más clara</span></div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">TRANSPARENCIA DE TARJETAS</div>
-                <span class="appearance-value" id="bg-card-transparency-text">12 %</span>
-              </div>
-              <input type="range" id="bg-card-transparency" min="0" max="85" step="1">
-              <div class="appearance-slider-ends"><span>Sólidas</span><span>Más transparentes</span></div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">DIFUMINADO DEL FONDO</div>
-                <span class="appearance-value" id="bg-card-blur-text">8 px</span>
-              </div>
-              <input type="range" id="bg-card-blur" min="0" max="24" step="1">
-              <div class="appearance-slider-ends"><span>Nítido</span><span>Desenfocado</span></div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">FONDO TRANSLÚCIDO</div>
-                <span class="appearance-value" id="translucent-state">Desactivado</span>
-              </div>
-              <div class="s-row inline-row">
-                <div class="s-desc">Deja ver el escritorio a través del panel de contenido. Excluyente con la imagen de fondo.</div>
-                <button class="tog" id="tog-translucent" type="button" aria-label="Activar fondo translúcido"></button>
-              </div>
-              <div class="perf-row">
-                <span class="s-desc">Rendimiento</span>
-                <div class="seg perf-seg" role="group" aria-label="Rendimiento del fondo translúcido">
-                  <button class="seg-btn" type="button" data-perf="high">Fluido</button>
-                  <button class="seg-btn" type="button" data-perf="balanced">Equilibrado</button>
-                  <button class="seg-btn" type="button" data-perf="low">Optimizado</button>
+                  <input type="range" id="widget-transparency" min="0" max="85" step="1">
+                  <div class="appearance-slider-ends"><span>Opacos</span><span>Más transparentes</span></div>
+                  <p class="s-hint">Opacidad de las tarjetas de widgets en la vista previa y en el móvil.</p>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="appearance-block">
-              <div class="s-row inline-row">
-                <div>
-                  <div class="s-lbl">BORDE REDONDEADO</div>
-                  <div class="s-desc">Marco fino integrado con los paneles izquierdo y derecho; el contenido queda recuadrado.</div>
+            <section class="s-sec">
+              <div class="s-ttl">Cuadrícula y escala</div>
+              <p class="s-sub">Tamaño de los widgets y celdas de la cuadrícula para horizontal y vertical.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Tamaño de widgets</div><div class="s-desc">70 % pequeño · 130 % grande</div></div>
+                <div class="row gap">
+                  <input type="range" id="widget-scale" min="70" max="130" step="5" style="width:120px">
+                  <span id="widget-scale-text" class="muted small">100 %</span>
                 </div>
-                <button class="tog" id="tog-rounded-frame" type="button" aria-label="Borde redondeado"></button>
               </div>
-            </div>
-
-            <div class="appearance-block">
-              <div class="appearance-slider-head">
-                <div class="s-lbl">TRANSPARENCIA DE WIDGETS</div>
-                <span class="appearance-value" id="widget-transparency-text">12 %</span>
+              <div class="s-row">
+                <div><div class="s-lbl">Cuadrícula horizontal</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
+                <div class="grid-size">
+                  <input type="number" id="grid-land-cols" class="si" min="3" max="10">
+                  <span>×</span>
+                  <input type="number" id="grid-land-rows" class="si" min="2" max="8">
+                </div>
               </div>
-              <input type="range" id="widget-transparency" min="0" max="85" step="1">
-              <div class="appearance-slider-ends"><span>Opacos</span><span>Más transparentes</span></div>
-            </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Cuadrícula vertical</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
+                <div class="grid-size">
+                  <input type="number" id="grid-port-cols" class="si" min="3" max="10">
+                  <span>×</span>
+                  <input type="number" id="grid-port-rows" class="si" min="2" max="8">
+                </div>
+              </div>
+            </section>
           </div>
 
-          <div class="s-sec">
-            <div class="s-ttl">PANTALLA DEL MÓVIL</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Atenuar pantalla tras</div><div class="s-desc">Minutos sin tocar el móvil; 0 = nunca</div></div>
-              <input type="number" id="dim-minutes" class="si" min="0" max="60" style="width:64px">
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Fondo</div><div class="s-desc">Imagen enviada al móvil</div></div>
-              <div class="row gap">
-                <button class="btn" id="btn-bg"><span>Cambiar</span></button>
-                <button class="btn" id="btn-bg-reset"><span>Restaurar</span></button>
+          <!-- ───────── General ───────── -->
+          <div class="tab-panel hidden" data-tab="sistema">
+            <section class="s-sec">
+              <div class="s-ttl">Idioma</div>
+              <p class="s-sub">Elige el idioma de la interfaz. Se aplica al momento y se recuerda para la próxima vez.</p>
+              <div class="seg lang-seg" role="group" aria-label="Idioma de la interfaz">
+                <button class="seg-btn lang on" type="button" data-lang="es">Español</button>
+                <button class="seg-btn lang" type="button" data-lang="en">English</button>
+                <button class="seg-btn lang" type="button" data-lang="zh">中文</button>
+                <button class="seg-btn lang" type="button" data-lang="ja">日本語</button>
               </div>
-            </div>
+            </section>
+
+            <section class="s-sec">
+              <div class="s-ttl">Inicio de la aplicación</div>
+              <p class="s-sub">Decide qué hace DeskPH al encender la PC. Iniciar con Windows lo abre automáticamente; Iniciar minimizado lo arranca directo en la bandeja del sistema, ideal para tenerlo listo sin ocupar la pantalla.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Iniciar con Windows</div><div class="s-desc">Tarea programada al iniciar sesión</div></div>
+                <button class="tog" id="tog-autostart" type="button" role="switch" aria-label="Iniciar con Windows"></button>
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Iniciar minimizado</div><div class="s-desc">Arranca oculto en la bandeja</div></div>
+                <button class="tog" id="tog-start-min" type="button" role="switch" aria-label="Iniciar minimizado"></button>
+              </div>
+            </section>
+
+            <section class="s-sec">
+              <div class="s-ttl">Desconexión</div>
+              <p class="s-sub">Qué muestra el móvil cuando el PC deja de estar disponible.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Al desconectar el PC</div><div class="s-desc">Reloj, una imagen propia o el fondo actual</div></div>
+                <select id="disconnect-mode" class="si" style="width:130px">
+                  <option value="clock">Reloj</option>
+                  <option value="image">Imagen</option>
+                  <option value="background">Fondo</option>
+                </select>
+              </div>
+              <div class="s-row" id="disconnect-image-row" hidden>
+                <div><div class="s-lbl">Imagen de desconexión</div><div class="s-desc" id="disconnect-image-text">Sin imagen</div></div>
+                <div class="row gap">
+                  <button class="btn" id="btn-disconnect-image"><span>Elegir</span></button>
+                  <button class="btn" id="btn-disconnect-clear"><span>Quitar</span></button>
+                </div>
+              </div>
+            </section>
+
+            <section class="s-sec">
+              <div class="s-ttl">Rendimiento</div>
+              <p class="s-sub">Opciones que afectan al consumo y a las animaciones del editor y del móvil.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Animaciones</div><div class="s-desc">Cambio de página en el móvil y el editor</div></div>
+                <button class="tog" id="tog-animations" type="button" role="switch" aria-label="Animaciones"></button>
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Iconos de procesos</div><div class="s-desc">Extrae el icono real de cada ejecutable</div></div>
+                <button class="tog" id="tog-process-icons" type="button" role="switch" aria-label="Iconos de procesos"></button>
+              </div>
+            </section>
           </div>
 
-          <div class="s-sec">
-            <div class="s-ttl">BARRA SUPERIOR</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Mostrar barra</div><div class="s-desc">Hora, página, conexión y batería</div></div>
-              <button class="tog" id="tog-topbar"></button>
-            </div>
+          <!-- ───────── Dispositivos ───────── -->
+          <div class="tab-panel hidden" data-tab="dispositivos">
+            <section class="s-sec">
+              <div class="s-ttl">Dispositivos</div>
+              <p class="s-sub">Conexión del móvil o tablet por USB (adb forward) o por ADB mediante Wi-Fi.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Dispositivo activo</div><div class="s-desc">USB o ADB por Wi-Fi</div></div>
+                <select id="device-select" class="si" style="width:160px"></select>
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Wi-Fi</div><div class="s-desc">IP:puerto del móvil</div></div>
+                <div class="row gap">
+                  <input id="wifi-address" class="si" style="width:132px" placeholder="192.168.1.20:5555">
+                  <button class="btn" id="btn-wifi-connect"><span>Conectar</span></button>
+                </div>
+              </div>
+              <div class="row gap form-actions">
+                <button class="btn" id="btn-devices-refresh"><span>Actualizar dispositivos</span></button>
+                <button class="btn" id="btn-wifi-enable"><span>Activar Wi-Fi por USB</span></button>
+              </div>
+            </section>
+            <section class="s-sec">
+              <div class="s-ttl">Sistema</div>
+              <p class="s-sub">Temperatura del procesador y salida de la aplicación.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Temperatura CPU</div><div class="s-desc" id="cpu-temp-text">n/d</div></div>
+                <button class="btn" id="btn-cpu-temp"><span>Activar</span></button>
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Salir de DeskPH</div><div class="s-desc">Cierra el programa y apaga el móvil</div></div>
+                <button class="btn danger" id="btn-quit"><span>Salir</span></button>
+              </div>
+            </section>
           </div>
 
-          <div class="s-sec">
-            <div class="s-ttl">DENSIDAD</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Tamaño de widgets</div><div class="s-desc">70 % pequeño · 130 % grande</div></div>
-              <div class="row gap">
-                <input type="range" id="widget-scale" min="70" max="130" step="5" style="width:110px">
-                <span id="widget-scale-text" class="muted small">100 %</span>
+          <!-- ───────── OBS ───────── -->
+          <div class="tab-panel hidden" data-tab="obs">
+            <section class="s-sec">
+              <div class="s-ttl">Conexión OBS</div>
+              <p class="s-sub">Conecta con OBS Studio mediante WebSocket v5 (OBS Studio → Herramientas → WebSocket).</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Activar OBS</div><div class="s-desc">OBS Studio → Herramientas → WebSocket</div></div>
+                <button class="tog" id="tog-obs" type="button" role="switch" aria-label="Activar OBS"></button>
               </div>
-            </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Host</div><div class="s-desc">127.0.0.1 para este PC</div></div>
+                <input id="obs-host" class="si" style="width:140px" value="127.0.0.1">
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Puerto</div><div class="s-desc">Por defecto 4455</div></div>
+                <input id="obs-port" class="si" type="number" min="1" max="65535" style="width:90px" value="4455">
+              </div>
+              <div class="s-row">
+                <div><div class="s-lbl">Contraseña</div><div class="s-desc">La misma que muestra OBS</div></div>
+                <input id="obs-password" class="si" type="password" style="width:160px">
+              </div>
+              <div class="row gap form-actions">
+                <button class="btn" id="btn-obs-connect"><span>Conectar</span></button>
+                <button class="btn" id="btn-obs-refresh"><span>Actualizar</span></button>
+              </div>
+              <div id="obs-status" class="s-desc obs-status-line">Desconectado</div>
+            </section>
+            <section class="s-sec">
+              <div class="s-ttl">Controles</div>
+              <p class="s-sub">Cambia de escena y controla la transmisión, la grabación o la cámara virtual.</p>
+              <div class="s-row">
+                <div><div class="s-lbl">Escena</div><div class="s-desc" id="obs-version">—</div></div>
+                <select id="obs-scene" class="si" style="width:160px"></select>
+              </div>
+              <div class="row gap form-actions">
+                <button class="btn" id="btn-obs-stream"><span>Transmisión</span></button>
+                <button class="btn" id="btn-obs-record"><span>Grabación</span></button>
+                <button class="btn" id="btn-obs-vcam"><span>Cámara virtual</span></button>
+              </div>
+            </section>
           </div>
 
-          <div class="s-sec">
-            <div class="s-ttl">PANTALLA Y CUADRÍCULA</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Brillo del móvil</div><div class="s-desc">Se aplica mientras DeskPH está abierto</div></div>
-              <div class="row gap">
-                <input type="range" id="brightness" min="10" max="100" step="1" style="width:118px">
-                <span id="brightness-text" class="brightness-badge">100 %</span>
+          <!-- ───────── Sobre DeskPH ───────── -->
+          <div class="tab-panel hidden" data-tab="acerca">
+            <section class="s-sec about-hero">
+              <div class="about-brand-mark" aria-hidden="true"><img src="icon.png" alt=""></div>
+              <div class="about-brand-text">
+                <span class="about-eyebrow">Sobre DeskPH</span>
+                <h2>DeskPH</h2>
+                <p>Panel táctil para tu PC: widgets, telemetría, medios, OBS y control desde un Android conectado por USB.</p>
+                <div class="about-meta">
+                  <span>Versión 1.0.0</span>
+                  <span>Windows + Android</span>
+                  <span>Creado por Hovilden</span>
+                  <span>Proyecto independiente</span>
+                </div>
               </div>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Cuadrícula horizontal</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
-              <div class="grid-size">
-                <input type="number" id="grid-land-cols" class="si" min="3" max="10">
-                <span>×</span>
-                <input type="number" id="grid-land-rows" class="si" min="2" max="8">
+            </section>
+
+            <section class="s-sec about-creator">
+              <img class="about-creator-avatar" src="hovilden.webp" alt="Hovilden">
+              <div class="about-creator-text">
+                <span class="about-eyebrow">Creador</span>
+                <h2>Hovilden</h2>
+                <p>DeskPH es un proyecto personal creado y mantenido por Hovilden. Nació como una extensión de Crimson.Hov para darle un uso nuevo a un Android viejo: convertirlo en el panel táctil del PC.</p>
+                <div class="about-social-links">
+                  <a class="about-social-link" href="https://linktr.ee/hovil" data-external="https://linktr.ee/hovil">
+                    <i data-icon="link"></i>
+                    <span>linktr.ee/hovil</span>
+                  </a>
+                  <a class="about-social-link about-donate-link" href="https://ko-fi.com/hovilden" data-external="https://ko-fi.com/hovilden" title="Apoyar en Ko-fi" aria-label="Apoyar en Ko-fi">
+                    <i data-icon="gift"></i>
+                    <span>Ko-fi</span>
+                  </a>
+                  <a class="about-social-link about-donate-link" href="https://www.paypal.com/paypalme/hovilden" data-external="https://www.paypal.com/paypalme/hovilden" title="Donar con PayPal" aria-label="Donar con PayPal">
+                    <i data-icon="gift"></i>
+                    <span>PayPal</span>
+                  </a>
+                </div>
               </div>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Cuadrícula vertical</div><div class="s-desc">Columnas × filas (3–10 × 2–8)</div></div>
-              <div class="grid-size">
-                <input type="number" id="grid-port-cols" class="si" min="3" max="10">
-                <span>×</span>
-                <input type="number" id="grid-port-rows" class="si" min="2" max="8">
+            </section>
+
+            <section class="s-sec about-terms about-panel">
+              <button type="button" class="about-panel-toggle" aria-expanded="false" aria-controls="about-legal-panel">
+                <span class="about-panel-heading">
+                  <span class="about-eyebrow">Legal</span>
+                  <span class="about-panel-title">Términos y condiciones</span>
+                </span>
+                <span class="about-panel-meta">
+                  <span class="about-updated">Última actualización: 29 de diciembre de 2026</span>
+                  <i data-icon="chevron-down"></i>
+                </span>
+              </button>
+              <div class="about-panel-body" id="about-legal-panel" aria-hidden="true">
+                <div class="about-panel-body-inner">
+                  <div class="about-terms-body">
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-1"><span>1. Uso de DeskPH</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-1" aria-hidden="true"><div class="about-term-body-inner"><p>DeskPH es una aplicación local para convertir un móvil Android en el panel táctil de tu PC. Puedes usarla de forma personal y gratuita. No está permitido redistribuirla como propia, vender copias sin autorización ni modificar su identidad para presentarla como otro producto.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-2"><span>2. Dispositivos y conexión</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-2" aria-hidden="true"><div class="about-term-body-inner"><p>La app de escritorio funciona en Windows 10 y 11; la app móvil funciona en Android 5.1 o superior. La conexión se hace por USB mediante ADB y no requiere root ni cuentas.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-3"><span>3. Datos y privacidad</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-3" aria-hidden="true"><div class="about-term-body-inner"><p>La configuración, los widgets y las preferencias se guardan en esta PC. DeskPH no opera un servidor remoto propio que reciba tus datos: la telemetría del equipo solo viaja al móvil conectado por USB.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-4"><span>4. Contenido y responsabilidad</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-4" aria-hidden="true"><div class="about-term-body-inner"><p>Tú eres responsable del contenido que muestres en el panel y de las aplicaciones, URLs, comandos, imágenes y archivos que configures. Verifica que tienes los permisos necesarios antes de usar o redistribuir material de terceros.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-5"><span>5. Disponibilidad y garantías</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-5" aria-hidden="true"><div class="about-term-body-inner"><p>DeskPH se ofrece «tal cual». Se intenta que las funciones sean estables, pero no se garantiza que la app o los servicios de terceros que utiliza estén siempre disponibles o libres de errores.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-6"><span>6. Proyecto independiente</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-6" aria-hidden="true"><div class="about-term-body-inner"><p>DeskPH no está afiliado, patrocinado ni respaldado por Google, Android, Huawei, OBS Studio, OpenCode ni por los servicios de terceros que integra. Todas las marcas pertenecen a sus respectivos titulares.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-term-7"><span>7. Contacto</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-term-7" aria-hidden="true"><div class="about-term-body-inner"><p>DeskPH es creado y mantenido por Hovilden. Para soporte, reportes o consultas, usa los enlaces oficiales del proyecto que aparecen en esta misma pestaña.</p></div></div>
+                    </article>
+                  </div>
+                  <p class="about-accept">Al instalar y usar DeskPH aceptas estos términos y condiciones.</p>
+                </div>
               </div>
-            </div>
+            </section>
+
+            <section class="s-sec about-terms about-disclaimer about-panel">
+              <button type="button" class="about-panel-toggle" aria-expanded="false" aria-controls="about-disclaimer-panel">
+                <span class="about-panel-heading">
+                  <span class="about-eyebrow">Descargo de responsabilidad</span>
+                  <span class="about-panel-title">Elementos externos y no originales</span>
+                </span>
+                <span class="about-panel-meta">
+                  <span class="about-updated">Revisado: 29 de diciembre de 2026</span>
+                  <i data-icon="chevron-down"></i>
+                </span>
+              </button>
+              <div class="about-panel-body" id="about-disclaimer-panel" aria-hidden="true">
+                <div class="about-panel-body-inner">
+                  <p class="s-hint about-disclaimer-intro">DeskPH usa iconos, fuentes, bibliotecas y servicios de terceros que no fueron creados por Hovilden. Aquí se acredita su origen y se aclara que pertenecen a sus respectivos autores o titulares.</p>
+                  <div class="about-terms-body">
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-1"><span>1. Iconos — Keyline Icons</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-1" aria-hidden="true"><div class="about-term-body-inner"><p>Los iconos de la interfaz (barra superior, paneles, menús, botones y controles) provienen de Keyline Icons (https://keylineicons.com/), un proyecto externo a DeskPH distribuido bajo licencia MIT. No son originales de DeskPH ni fueron creados por Hovilden: se usan conforme a su licencia y se reconoce la autoría de sus creadores.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-2"><span>2. Fuentes y recursos gráficos</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-2" aria-hidden="true"><div class="about-term-body-inner"><p>La tipografía Manrope incluida en la app se distribuye bajo la licencia SIL Open Font License (OFL); su licencia y la de los demás recursos incorporados se conservan junto a los archivos correspondientes. Los emojis, iconos de aplicaciones y avatares de servicios externos pertenecen a sus respectivos autores.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-3"><span>3. Bibliotecas y componentes de terceros</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-3" aria-hidden="true"><div class="about-term-body-inner"><p>DeskPH está construido sobre software de código abierto de terceros (Rust, Tauri, WebView2, entre otras bibliotecas y componentes). Cada uno conserva su propia licencia y sus avisos de copyright; no son propiedad de Hovilden ni se presentan como desarrollos originales de DeskPH.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-4"><span>4. Servicios, marcas y contenidos externos</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-4" aria-hidden="true"><div class="about-term-body-inner"><p>Android, ADB, OBS Studio, OpenCode y cualquier otra plataforma o servicio mencionado son marcas de sus respectivos titulares. DeskPH no está afiliado, patrocinado ni respaldado por ellos. Los datos e imágenes de sitios externos que se muestran en la app se obtienen de esos terceros y están sujetos a sus propios términos y políticas de privacidad.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-5"><span>5. Contenido publicado por el usuario</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-5" aria-hidden="true"><div class="about-term-body-inner"><p>Los widgets, imágenes, notas, comandos, acciones de OBS y cualquier otro contenido que el usuario cree o comparta usando DeskPH son responsabilidad exclusiva de quien los genera. Verifica que tienes los permisos necesarios antes de usar o redistribuir material de terceros.</p></div></div>
+                    </article>
+                    <article class="about-term">
+                      <button type="button" class="about-term-trigger" aria-expanded="false" aria-controls="about-disc-6"><span>6. Loader de carga — Uiverse</span><i data-icon="chevron-down"></i></button>
+                      <div class="about-term-body" id="about-disc-6" aria-hidden="true"><div class="about-term-body-inner"><p>El esqueleto de carga que aparece al cambiar de página proviene de Uiverse.io, creado por sahilxkhadka (https://uiverse.io/sahilkhadka/proud-octopus-27), y se usa bajo licencia MIT con su crédito correspondiente.</p></div></div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
-
-        <div class="tab-panel hidden" data-tab="sistema">
-          <div class="s-sec">
-            <div class="s-ttl">INICIO</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Iniciar minimizado</div><div class="s-desc">Arranca oculto en la bandeja</div></div>
-              <button class="tog" id="tog-start-min"></button>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Iniciar con Windows</div><div class="s-desc">Tarea programada al iniciar sesión</div></div>
-              <button class="tog" id="tog-autostart"></button>
-            </div>
-          </div>
-
-          <div class="s-sec">
-            <div class="s-ttl">DESCONEXIÓN</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Al desconectar el PC</div><div class="s-desc">Qué muestra el móvil</div></div>
-              <select id="disconnect-mode" class="si" style="width:110px">
-                <option value="clock">Reloj</option>
-                <option value="image">Imagen</option>
-                <option value="background">Fondo</option>
-              </select>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Imagen de desconexión</div><div class="s-desc" id="disconnect-image-text">Sin imagen</div></div>
-              <div class="row gap">
-                <button class="btn" id="btn-disconnect-image"><span>Elegir</span></button>
-                <button class="btn" id="btn-disconnect-clear"><span>Quitar</span></button>
-              </div>
-            </div>
-          </div>
-
-          <div class="s-sec">
-            <div class="s-ttl">RENDIMIENTO</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Animaciones</div><div class="s-desc">Cambio de página en el móvil y el editor</div></div>
-              <button class="tog" id="tog-animations"></button>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Iconos de procesos</div><div class="s-desc">Extrae el icono real de cada ejecutable</div></div>
-              <button class="tog" id="tog-process-icons"></button>
-            </div>
-          </div>
-
-          <div class="s-sec">
-            <div class="s-ttl">IDIOMA</div>
-            <div class="row wrap gap">
-              <button class="btn lang on" data-lang="es">Español</button>
-              <button class="btn lang" data-lang="en">English</button>
-              <button class="btn lang" data-lang="zh">中文</button>
-              <button class="btn lang" data-lang="ja">日本語</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-panel hidden" data-tab="dispositivos">
-          <div class="s-sec">
-            <div class="s-ttl">DISPOSITIVOS</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Dispositivo activo</div><div class="s-desc">USB o ADB por Wi-Fi</div></div>
-              <select id="device-select" class="si" style="width:150px"></select>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Wi-Fi</div><div class="s-desc">IP:puerto del móvil</div></div>
-              <div class="row gap">
-                <input id="wifi-address" class="si" style="width:118px" placeholder="192.168.1.20:5555">
-                <button class="btn" id="btn-wifi-connect"><span>Conectar</span></button>
-              </div>
-            </div>
-            <div class="row gap" style="padding-top:7px">
-              <button class="btn" id="btn-devices-refresh"><span>Actualizar dispositivos</span></button>
-              <button class="btn" id="btn-wifi-enable"><span>Activar Wi-Fi por USB</span></button>
-            </div>
-          </div>
-          <div class="s-sec">
-            <div class="s-ttl">SISTEMA</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Temperatura CPU</div><div class="s-desc" id="cpu-temp-text">n/d</div></div>
-              <button class="btn" id="btn-cpu-temp"><span>Activar</span></button>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Salir de DeskPH</div><div class="s-desc">Cierra el programa y apaga el móvil</div></div>
-              <button class="btn danger" id="btn-quit"><span>Salir</span></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-panel hidden" data-tab="obs">
-          <div class="s-sec">
-            <div class="s-ttl">CONEXIÓN OBS</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Activar OBS</div><div class="s-desc">OBS Studio → Herramientas → WebSocket</div></div>
-              <button class="tog" id="tog-obs"></button>
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Host</div><div class="s-desc">127.0.0.1 para este PC</div></div>
-              <input id="obs-host" class="si" style="width:130px" value="127.0.0.1">
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Puerto</div><div class="s-desc">Por defecto 4455</div></div>
-              <input id="obs-port" class="si" type="number" min="1" max="65535" style="width:86px" value="4455">
-            </div>
-            <div class="s-row">
-              <div><div class="s-lbl">Contraseña</div><div class="s-desc">La misma que muestra OBS</div></div>
-              <input id="obs-password" class="si" type="password" style="width:150px">
-            </div>
-            <div class="row gap" style="padding-top:6px">
-              <button class="btn" id="btn-obs-connect"><span>Conectar</span></button>
-              <button class="btn" id="btn-obs-refresh"><span>Actualizar</span></button>
-            </div>
-            <div id="obs-status" class="s-desc" style="padding-top:8px">Desconectado</div>
-          </div>
-          <div class="s-sec">
-            <div class="s-ttl">CONTROLES</div>
-            <div class="s-row">
-              <div><div class="s-lbl">Escena</div><div class="s-desc" id="obs-version">—</div></div>
-              <select id="obs-scene" class="si" style="width:150px"></select>
-            </div>
-            <div class="row gap" style="padding-top:8px">
-              <button class="btn" id="btn-obs-stream"><span>Transmisión</span></button>
-              <button class="btn" id="btn-obs-record"><span>Grabación</span></button>
-              <button class="btn" id="btn-obs-vcam"><span>Cámara virtual</span></button>
-            </div>
-          </div>
-        </div>
-
       </div>
+      <div id="about-cat-root" class="about-cat-root"></div>
     </div>
   </div>
 
@@ -695,6 +845,7 @@
   </div>
 
   <script src="icons.js"></script>
+  <script src="cat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
